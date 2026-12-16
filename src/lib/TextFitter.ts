@@ -148,6 +148,11 @@ class TextFitter {
     return size;
   }
 
+  // How wide a line of text is at the given size.
+  widthOf(text: string, size: number): number {
+    return (this.width(text) * size) / 100;
+  }
+
   // Measure again, for instance once the font has arrived.
   reset() {
     this.widths = {};

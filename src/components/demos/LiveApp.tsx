@@ -3,13 +3,13 @@ import React, { useEffect, useState } from "react";
 import { useSite } from "../../contexts/SiteContext";
 // Data
 import { Project } from "../../data/projects";
+// Lib
+import { BORDER, DESK } from "../../lib/layout";
 // Styles
 import "./demos.css";
 
-// The shape of the pictures: their width over their height.
-const WIDE_SHAPE = 1.7805;
+// The shape of the picture for a phone: its width over its height.
 const PHONE_SHAPE = 0.78;
-const BORDER = 8;
 
 // What an app may do here. Leaving for another page is not on the list.
 const ALLOWED =
@@ -73,8 +73,9 @@ const AppWindow = ({ project, scale }: WindowProps) => {
           src={href}
           sandbox={ALLOWED}
           allow="fullscreen; clipboard-write"
-          className={`absolute top-0 left-0 max-w-none origin-top-left ${
-            loaded ? "bg-white" : ""
+          // Until the app is ready you see the picture, but scrolling over it stays in.
+          className={`absolute top-0 left-0 max-w-none origin-top-left bg-white ${
+            loaded ? "" : "opacity-0"
           }`}
           style={{
             width: live?.width,
@@ -126,13 +127,9 @@ const LiveApp = ({ project, open, onOpen }: Props) => {
     );
   }
 
-  const room = layout.frame(name);
-  const width = Math.min(
-    room.width + BORDER,
-    (room.height + BORDER) * WIDE_SHAPE
-  );
+  const { width } = layout.place(name);
   const look = {
-    "--shape": WIDE_SHAPE,
+    "--shape": DESK,
     width,
     backgroundImage: `url(${live.image})`,
   } as React.CSSProperties;

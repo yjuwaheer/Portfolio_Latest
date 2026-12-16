@@ -13,6 +13,14 @@ export interface LaptopLayout {
   gaps: Gap[];
 }
 
+// Where a project goes, beside the words about it.
+export interface Place {
+  width: number;
+  height: number;
+  // The line about it in large type, if there is room for that.
+  line?: number;
+}
+
 /**
  * The sizes that depend on the screen, in pixels. Everything that only changes
  * at a breakpoint is a Tailwind class instead.
@@ -29,11 +37,16 @@ export interface Layout {
   projects: number;
   // The name of a project, with "beside" pixels taken up on its right.
   project: (name: string, beside?: number) => number;
-  // The inside of the frame beside the words about a project, on a wide screen.
+  // The place for a project on a wide screen. It ends at the right edge and keeps
+  // its shape, its width over its height. The words get the rest of the width.
+  place: (name: string, shape?: number) => Place;
+  // The inside of the frame around an app in that place.
   frame: (name: string) => { width: number; height: number };
   // How wide a phone is, with its frame, when it stands at the full height of a
   // page. On a phone, that is the page itself.
   phone: number;
+  // Whether screenshots fit between the words about a project and its phone.
+  between: (name: string) => boolean;
   // The line about a project, where it has room to be large.
   summary: number;
   avatar: number;
@@ -57,10 +70,18 @@ const LAPTOP_SHAPE = [
 // The least space between the laptop and the sentence.
 const CLEAR = 22;
 
-// The words about a project, the space beside them and that under its name.
+// The least width of the words about a project, the space beside them and that
+// under its name.
 export const PROJECT = { words: 300, across: 56, down: 26 };
+// The shape of an app made for a desk.
+export const DESK = 1.7805;
 // The line around an app, on both sides together.
-const BORDER = 8;
+export const BORDER = 8;
+// The least room for the words about a project to be in large type.
+const LARGE = { width: 380, height: 400 };
+// The least width of the words beside screenshots, and that of the screenshots
+// next to the height of the page. Any narrower, and they look lost beside it.
+export const BETWEEN = { words: 380, screenshots: 0.6 };
 
 /**
  * Stands the laptop in the corner of a w by h page. On a wide screen it reaches
@@ -123,14 +144,34 @@ export function getLayout(
   const helloHeight = h - (wide ? 226 : short ? 320 : 350);
   const laptop = placeLaptop(width, w, h, side, bottom, helloHeight);
   const largest = wide ? Math.min(200, h * 0.178) : short ? 54 : 64;
+  const summary = wide ? Math.min(74, h * 0.11) : 17;
+  // It keeps the shape of a phone, as long as the page is wide enough for that.
+  const phone = wide
+    ? Math.max(280, Math.min(Math.max(350, w * 0.28), h * 0.486))
+    : w;
+
+  const unbroken = (name: string) => name.replace(/ /g, "~") + "●";
   const project = (name: string, beside = 0) =>
     fitter.fit(
-      name.replace(/ /g, "~") + "●",
+      unbroken(name),
       (w - beside) * (wide ? 0.98 : 0.92),
       largest * 1.02,
       1,
       largest
     );
+  const place = (name: string, shape = DESK): Place => {
+    const tall = h - project(name) - PROJECT.down;
+    const across = Math.min(w - PROJECT.words - PROJECT.across, tall * shape);
+    const words = w - PROJECT.across - across;
+    return {
+      width: across,
+      height: tall,
+      line:
+        words > LARGE.width && tall > LARGE.height
+          ? Math.min(summary, words * 0.1, tall * 0.1)
+          : undefined,
+    };
+  };
 
   return {
     width,
@@ -154,12 +195,22 @@ export function getLayout(
       182
     ),
     project,
-    frame: (name) => ({
-      width: w - PROJECT.words - PROJECT.across - BORDER,
-      height: h - project(name) - PROJECT.down - BORDER,
-    }),
-    phone: wide ? Math.max(280, Math.min(350, h * 0.486)) : w,
-    summary: wide ? Math.min(74, h * 0.11) : 17,
+    place,
+    frame: (name) => {
+      const { width, height } = place(name);
+      return { width: width - BORDER, height: height - BORDER };
+    },
+    phone,
+    between: (name) => {
+      const size = project(name, phone + PROJECT.across);
+      const words = Math.max(
+        BETWEEN.words,
+        fitter.widthOf(unbroken(name), size)
+      );
+      const left = w - phone - PROJECT.across * 2 - words;
+      return wide && left >= BETWEEN.screenshots * h;
+    },
+    summary,
     avatar: wide ? Math.min(230, h * 0.3) : 104,
     hi: wide ? Math.min(110, width * 0.08) : Math.min(52, width * 0.13),
     passionate: fitter.fit(

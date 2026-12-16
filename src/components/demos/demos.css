@@ -123,7 +123,7 @@
 }
 
 .thumbnails img {
-  height: min(300px, 100cqh - 32px);
+  height: min(100cqh - 32px, max(300px, (20cqw - 18px) / 0.4632));
   max-width: none;
   aspect-ratio: 460 / 993;
 }
@@ -132,6 +132,28 @@
   .thumbnails > div {
     display: none;
   }
+}
+
+/* Two of them between the words and a phone, standing on the same line as it. */
+.thumbnails-between {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.thumbnails-between .thumbnails {
+  margin-top: 0;
+}
+
+.thumbnails-between .thumbnails > div {
+  height: 100%;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 28px;
+}
+
+.thumbnails-between .thumbnails img {
+  height: min(78cqh, (50cqw - 20px) / 0.4632);
 }
 
 .glyph {

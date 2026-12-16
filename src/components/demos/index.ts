@@ -12,12 +12,19 @@ interface Copy {
   Aside?: React.ComponentType;
   // A phone, which stands at the full height of the page.
   phone?: boolean;
+  // The Aside goes between the words and the phone, where there is room.
+  between?: boolean;
 }
 
 // By project.
 export const COPIES: Record<string, Copy | undefined> = {
   tracker: { App: TrackerApp },
   recipe: { App: RecipeApp, Aside: RecipeThumbnails, phone: true },
-  design: { App: DesignApp, Aside: DesignThumbnails, phone: true },
+  design: {
+    App: DesignApp,
+    Aside: DesignThumbnails,
+    phone: true,
+    between: true,
+  },
   trading: { App: TradingApp },
 };

@@ -11,18 +11,34 @@ import { useSite } from "../../contexts/SiteContext";
 // Data
 import { Project, projectAfter } from "../../data/projects";
 // Lib
-import { Layout, PROJECT } from "../../lib/layout";
+import { BETWEEN, Layout, PROJECT } from "../../lib/layout";
 
 const CAP = "M1 9l11-5 11 5-11 5zM6 12v5q6 4 12 0v-5M22 10v6";
 
 const FREE = "minmax(0, 1fr)";
 
+// The words beside screenshots are as wide as the name of the project.
+const NAME = `minmax(${BETWEEN.words}px, min-content)`;
+
+interface Kind {
+  // A phone, with or without screenshots on its left.
+  standing: boolean;
+  between: boolean;
+  // How wide the project is, if it is anything else.
+  width: number;
+}
+
 // Where the name, the words and the project itself go.
-const gridOf = ({ wide, phone }: Layout, standing: boolean) => {
+const gridOf = (
+  { wide, phone }: Layout,
+  { standing, between, width }: Kind
+) => {
   if (!wide) return `"name" auto "words" auto "show" ${FREE} / ${FREE}`;
+  if (between)
+    return `"name aside show" auto "words aside show" ${FREE} / ${NAME} ${FREE} ${phone}px`;
   return standing
     ? `"name show" auto "words show" ${FREE} / ${FREE} ${phone}px`
-    : `"name name" auto "words show" ${FREE} / ${PROJECT.words}px ${FREE}`;
+    : `"name name" auto "words show" ${FREE} / ${FREE} ${width}px`;
 };
 
 const ProjectPage = ({ project }: { project: Project }) => {
@@ -34,8 +50,12 @@ const ProjectPage = ({ project }: { project: Project }) => {
   const next = projectAfter(id);
   const copy = COPIES[id];
   const standing = wide && !!copy?.phone;
+  const between = standing && !!copy?.between && layout.between(name);
+  const alone = wide && !(copy || live || screens);
+  const { width, line: lineSize } = layout.place(name, screens?.shape);
   // With nothing beside them, the words take the room.
-  const large = wide && (standing || !(copy || live || screens));
+  const size = standing || alone ? layout.summary : lineSize;
+  const large = wide && !!size;
 
   // Where the app opens in the page, the button does that.
   const opens = wide && !!live;
@@ -55,7 +75,11 @@ const ProjectPage = ({ project }: { project: Project }) => {
     <div
       className="grid min-h-0 flex-1 gap-[12px]"
       style={{
-        gridTemplate: gridOf(layout, standing),
+        gridTemplate: gridOf(layout, {
+          standing,
+          between,
+          width: alone ? 0 : width,
+        }),
         gap: wide ? `${PROJECT.down}px ${PROJECT.across}px` : undefined,
       }}
     >
@@ -83,7 +107,7 @@ const ProjectPage = ({ project }: { project: Project }) => {
               ? "display max-w-[15em] leading-none"
               : "text-[17px] font-bold leading-[1.25] wide:text-[25px] wide:leading-[1.16] wide:tracking-[-0.005em]"
           }`}
-          style={large ? { fontSize: layout.summary } : undefined}
+          style={large ? { fontSize: size } : undefined}
         >
           {line}
         </p>
@@ -146,9 +170,15 @@ const ProjectPage = ({ project }: { project: Project }) => {
             {note}
           </p>
         )}
-        {wide && copy?.Aside && <copy.Aside />}
+        {wide && !between && copy?.Aside && <copy.Aside />}
         {screens && <ScreenPicker project={project} />}
       </div>
+
+      {between && copy?.Aside && (
+        <div className="thumbnails-between [grid-area:aside]">
+          <copy.Aside />
+        </div>
+      )}
 
       <div className="min-h-0 min-w-0 [grid-area:show]">
         {copy && <copy.App />}
