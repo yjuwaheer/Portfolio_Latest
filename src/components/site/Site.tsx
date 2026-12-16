@@ -16,6 +16,7 @@ import { colorOf } from "../../data/windows";
 // Lib
 import { getLayout, Layout } from "../../lib/layout";
 import { pathOf, sameStack, Stack, stackFrom, titleOf } from "../../lib/routes";
+import ScrollGlide, { SCROLL_PAUSE } from "../../lib/ScrollGlide";
 import TextFitter, { DISPLAY_FONT } from "../../lib/TextFitter";
 
 interface Props {
@@ -104,7 +105,9 @@ class Site extends React.Component<Props, State> {
   // Moving the camera by hand
   private from?: number;
   private reach?: number;
+  /** The page changed, and what is left of that scroll or swipe should not change it again. */
   private locked = false;
+  private glide = new ScrollGlide();
   private pointer?: { x: number; y: number };
   private touch?: { id: number; y: number };
   private dragged = false;
@@ -628,6 +631,7 @@ class Site extends React.Component<Props, State> {
     this.draw();
     if (Math.abs(this.depth - at) >= 1) {
       this.locked = true;
+      this.glide.start();
       this.from = undefined;
       this.reach = undefined;
       this.takeOff();
@@ -655,9 +659,10 @@ class Site extends React.Component<Props, State> {
     this.pointer = { x: event.clientX, y: event.clientY };
     const lines = event.deltaMode === 1 ? 30 : 1;
     const delta = (event.ctrlKey ? -event.deltaY * 6 : event.deltaY) * lines;
+    if (this.glide.isNew(delta, event.timeStamp)) this.locked = false;
     if (!this.busy) this.nudge(clamp(delta, -160, 160) * 0.0011);
     window.clearTimeout(this.restTimer);
-    this.restTimer = window.setTimeout(() => this.settle(), 170);
+    this.restTimer = window.setTimeout(() => this.settle(), SCROLL_PAUSE);
   };
 
   private pointerDown = (event: React.PointerEvent) => {
