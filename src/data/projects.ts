@@ -1,27 +1,27 @@
 import type { WindowLook } from "./windows";
 
 export interface Project {
-  /** Also the address: /projects/<id> */
+  // Also the address: /projects/<id>
   id: string;
   name: string;
   line: string;
   href: string;
-  /** What the button says. */
+  // What the button says.
   action: string;
-  /** The colour of the project's page. Keep it light, the text on it is dark. */
+  // The colour of the project's page. Keep it light, the text on it is dark.
   color: string;
-  /** What you see in the project's window before going in. Leave it out for a star. */
+  // What you see in the project's window before going in. Leave it out for a star.
   look?: WindowLook;
-  /** Screenshots to flip through, as [name, image]. */
+  // Screenshots to flip through, as [name, image].
   screens?: [string, string][];
-  /** Something to try out, in place of screenshots. */
+  // Something to try out, in place of screenshots.
   demo?: "calculator" | "whiteboard";
   academic?: boolean;
-  /** Also list it on the home page. */
+  // Also list it on the home page.
   featured?: boolean;
 }
 
-/** Shows the top of a phone screenshot. */
+// Shows the top of a phone screenshot.
 const phone = (image: string): WindowLook => ({
   picture: { image, size: "104% auto", position: "50% 24%" },
 });
@@ -158,6 +158,6 @@ export const PROJECTS: Project[] = [
 export const findProject = (id: string) =>
   PROJECTS.find((project) => project.id === id);
 
-/** The project after this one, or undefined after the last. */
+// The project after this one, or undefined after the last.
 export const projectAfter = (id: string): Project | undefined =>
   PROJECTS[PROJECTS.findIndex((project) => project.id === id) + 1];

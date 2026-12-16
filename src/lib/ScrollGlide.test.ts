@@ -2,7 +2,7 @@ import ScrollGlide from "./ScrollGlide";
 
 type Scroll = { delta: number; at: number }[];
 
-/** Fingers that push for a moment, and the glide after they let go. */
+// Fingers that push for a moment, and the glide after they let go.
 const flick = (
   start: number,
   peak: number,
@@ -25,7 +25,7 @@ const flick = (
   return scroll;
 };
 
-/** When a new scroll is noticed, the page having changed at `landed`. */
+// When a new scroll is noticed, the page having changed at `landed`.
 const noticed = (scroll: Scroll, landed: number) => {
   const glide = new ScrollGlide();
   let started = false;

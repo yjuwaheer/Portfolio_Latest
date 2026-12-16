@@ -12,11 +12,11 @@ import { titleOf } from "../../lib/routes";
 interface Props {
   to: string;
   label?: string;
-  /** The way onwards: where scrolling leads from this page. */
+  // The way onwards: where scrolling leads from this page.
   main?: boolean;
-  /** Sits on the i in Yudish, as its dot. */
+  // Sits on the i in Yudish, as its dot.
   dot?: boolean;
-  /** When you point at it. */
+  // When you point at it.
   onLook?: () => void;
 }
 

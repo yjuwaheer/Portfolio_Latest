@@ -5,5 +5,5 @@ export const LINKS = {
   resume: "/documents/Resume.pdf",
 };
 
-/** The colour of all text, icons and rings. Every page colour is light enough to carry it. */
+// The colour of all text, icons and rings. Every page colour is light enough to carry it.
 export const INK = "#17151F";

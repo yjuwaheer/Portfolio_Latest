@@ -8,7 +8,7 @@ import { Stack, titleOf } from "../../lib/routes";
 
 interface Props {
   page: string;
-  /** The pages you went through, the last one being where you are. */
+  // The pages you went through, the last one being where you are.
   stack: Stack;
   at: number;
   onOut: (index: number) => void;

@@ -1,18 +1,18 @@
 import { findProject } from "./projects";
 
-/** What a window shows before you go through it: a picture or an icon. */
+// What a window shows before you go through it: a picture or an icon.
 export interface WindowLook {
-  /** Drawn on a 24 by 24 grid. */
+  // Drawn on a 24 by 24 grid.
   icon?: string;
   picture?: { image: string; size: string; position: string };
-  /** Painted behind the icon, in place of the page's own colour. */
+  // Painted behind the icon, in place of the page's own colour.
   backdrop?: string;
 }
 
 const STAR =
   "M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z";
 
-/** The colour and window of every page that is not a project. Projects carry their own. */
+// The colour and window of every page that is not a project. Projects carry their own.
 const PAGES: Record<string, WindowLook & { color: string }> = {
   home: {
     color: "#FFFFFF",

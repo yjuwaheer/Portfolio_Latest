@@ -28,7 +28,7 @@ const open = (path: string) => {
   return render(<App />);
 };
 
-/** The name of the page that fills the screen. The others are hidden. */
+// The name of the page that fills the screen. The others are hidden.
 const page = () => screen.getByRole("region").getAttribute("aria-label");
 
 test.each([

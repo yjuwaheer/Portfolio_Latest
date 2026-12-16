@@ -1,20 +1,20 @@
-/** The big type, as it is set in index.css under .display. */
+// The big type, as it is set in index.css under .display.
 export const DISPLAY_FONT = '800 40px "Bricolage Grotesque"';
 const STYLE =
   "position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;" +
   "font:800 100px 'Bricolage Grotesque','Arial Narrow',sans-serif;" +
   "font-stretch:75%;letter-spacing:-.02em";
 
-/** How wide a window is, next to the size of the type around it. */
+// How wide a window is, next to the size of the type around it.
 const WINDOW_WIDTH = 0.8;
 
-/** Room that a text leaves free on its right, for part of the way down. */
+// Room that a text leaves free on its right, for part of the way down.
 export interface Gap {
   width: number;
   height: number;
 }
 
-/** How much the text keeps clear of, between two heights. */
+// How much the text keeps clear of, between two heights.
 const clearance = (gaps: Gap[], from: number, to: number): number => {
   let top = 0;
   let width = 0;
@@ -56,7 +56,7 @@ class TextFitter {
     return this.widths[key];
   }
 
-  /** How tall a text gets when it wraps at the given width. */
+  // How tall a text gets when it wraps at the given width.
   private height(
     text: string,
     size: number,
@@ -80,7 +80,7 @@ class TextFitter {
     return lines * lineHeight * size;
   }
 
-  /** How tall a text gets when its lines stop short of the gaps. */
+  // How tall a text gets when its lines stop short of the gaps.
   private heightAround(
     text: string,
     size: number,
@@ -148,7 +148,7 @@ class TextFitter {
     return size;
   }
 
-  /** Measure again, for instance once the font has arrived. */
+  // Measure again, for instance once the font has arrived.
   reset() {
     this.widths = {};
   }

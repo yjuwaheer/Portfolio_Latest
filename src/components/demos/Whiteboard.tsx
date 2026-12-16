@@ -40,7 +40,7 @@ const Whiteboard = () => {
   const board = useRef<HTMLDivElement>(null);
   const drawing = useRef(false);
 
-  /** Where on the board the pointer is, inside its border. */
+  // Where on the board the pointer is, inside its border.
   const pointAt = (event: React.PointerEvent): Point => {
     const { left, top } = (
       board.current as HTMLDivElement

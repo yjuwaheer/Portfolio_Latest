@@ -3,16 +3,16 @@ import React, { useEffect, useRef } from "react";
 import { useMemory } from "../../contexts/MemoryContext";
 import { useSite } from "../../contexts/SiteContext";
 
-/** The laptop at rest, as one large, sharp picture. */
+// The laptop at rest, as one large, sharp picture.
 const AT_REST = "/images/laptop.webp";
-/** The same laptop from 36 sides, in six rows of six, for while it turns. */
+// The same laptop from 36 sides, in six rows of six, for while it turns.
 const ALL_SIDES = "/images/laptop-sides.webp";
 const SIDES = 36;
 const PER_ROW = 6;
 const RESTING_SIDE = 3;
 const PIXELS_PER_SIDE = 13;
 
-/** How far a finger goes before it is clear which way it is heading. */
+// How far a finger goes before it is clear which way it is heading.
 const UNDECIDED = 12;
 
 const turn = (side: number, by: number) =>

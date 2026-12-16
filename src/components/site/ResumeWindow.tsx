@@ -5,7 +5,7 @@ import Picture from "./Picture";
 import { LINKS } from "../../data/site";
 import { colorOf, lookOf } from "../../data/windows";
 
-/** Looks like any other window, but opens the resume in a new tab. */
+// Looks like any other window, but opens the resume in a new tab.
 const ResumeWindow = () => (
   <a
     href={LINKS.resume}

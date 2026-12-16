@@ -1,15 +1,15 @@
 import { MEASURED } from "../data/text";
 import TextFitter, { Gap } from "./TextFitter";
 
-/** The laptop on the homepage, standing at the bottom right of the screen. */
+// The laptop on the homepage, standing at the bottom right of the screen.
 export interface LaptopLayout {
   width: number;
   height: number;
   right: number;
   bottom: number;
-  /** What the text beside it keeps clear of. */
+  // What the text beside it keeps clear of.
   beside: number;
-  /** What the sentence above it keeps clear of, from the top down. */
+  // What the sentence above it keeps clear of, from the top down.
   gaps: Gap[];
 }
 
@@ -20,15 +20,15 @@ export interface LaptopLayout {
 export interface Layout {
   width: number;
   height: number;
-  /** Matches the "wide" breakpoint in tailwind.config.js. */
+  // Matches the "wide" breakpoint in tailwind.config.js.
   wide: boolean;
-  /** Where a page's content starts and ends, clear of the header and footer. */
+  // Where a page's content starts and ends, clear of the header and footer.
   padding: string;
   hello: number;
   laptop: LaptopLayout;
   projects: number;
   project: (name: string) => number;
-  /** The line about a project that has nothing else to show. */
+  // The line about a project that has nothing else to show.
   summary: number;
   avatar: number;
   hi: number;
@@ -38,17 +38,17 @@ export interface Layout {
   lost: number;
 }
 
-/** The height of the laptop's picture next to its width. */
+// The height of the laptop's picture next to its width.
 const LAPTOP_RATIO = 0.917;
-/** The empty edges around the laptop in its picture. */
+// The empty edges around the laptop in its picture.
 const EMPTY = { above: 0.03, below: 0.022, right: 0.038 };
-/** How far in from the right the laptop reaches, down to each height. */
+// How far in from the right the laptop reaches, down to each height.
 const LAPTOP_SHAPE = [
   { until: 0.24, reach: 0.662 },
   { until: 0.52, reach: 0.707 },
   { until: 1, reach: 0.932 },
 ];
-/** The least space between the laptop and the sentence. */
+// The least space between the laptop and the sentence.
 const CLEAR = 22;
 
 /**

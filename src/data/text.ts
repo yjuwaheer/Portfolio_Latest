@@ -1,13 +1,13 @@
 import { PROJECTS } from "./projects";
 
-/** Some words, or a link. */
+// Some words, or a link.
 export type Part = string | { text: string; href: string };
 
 export interface Chapter {
   id: string;
   heading?: string;
   parts: Part[];
-  /** The closing word, which the window to the next page follows. */
+  // The closing word, which the window to the next page follows.
   last: Part;
   next: string;
 }

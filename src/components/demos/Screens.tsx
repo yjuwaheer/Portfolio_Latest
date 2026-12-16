@@ -8,7 +8,7 @@ interface Props {
   screens: [string, string][];
 }
 
-/** Screenshots to flip through. */
+// Screenshots to flip through.
 const Screens = ({ id, name, screens }: Props) => {
   const [shown, setShown] = useMemory(`screens ${id}`, 0);
   const [title, image] = screens[shown];

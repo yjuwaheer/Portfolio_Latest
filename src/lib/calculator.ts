@@ -1,10 +1,10 @@
 export interface Sum {
-  /** What the screen shows. */
+  // What the screen shows.
   display: string;
-  /** The number waiting for the rest of the sum. */
+  // The number waiting for the rest of the sum.
   held: number | null;
   operator: string;
-  /** The next digit starts a new number. */
+  // The next digit starts a new number.
   fresh: boolean;
 }
 
@@ -24,7 +24,7 @@ const work = (a: number, operator: string, b: number): number => {
   return a / b;
 };
 
-/** What the calculator shows after a key. */
+// What the calculator shows after a key.
 export function press(sum: Sum, key: string): Sum {
   if (key === "AC") return EMPTY_SUM;
   if (key === "C") return { ...sum, display: "0", fresh: true };

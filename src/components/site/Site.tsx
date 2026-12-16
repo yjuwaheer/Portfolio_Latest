@@ -21,36 +21,36 @@ import TextFitter, { DISPLAY_FONT } from "../../lib/TextFitter";
 
 interface Props {
   location: Location;
-  /** How we got to this address. "POP" is the browser going back or forward. */
+  // How we got to this address. "POP" is the browser going back or forward.
   arrival: NavigationType;
   navigate: NavigateFunction;
 }
 
 interface State {
-  /** The pages on screen, each one inside a window of the one before. */
+  // The pages on screen, each one inside a window of the one before.
   stack: Stack;
-  /** The last page in the stack is only being looked at, not entered. */
+  // The last page in the stack is only being looked at, not entered.
   peeking: boolean;
-  /** The camera is on its way somewhere. */
+  // The camera is on its way somewhere.
   flying: boolean;
-  /** Which page in the stack the header and footer speak for. */
+  // Which page in the stack the header and footer speak for.
   current: number;
   width: number;
   height: number;
   hint: string;
 }
 
-/** Where a window sits on its page, and how the page inside lines up with it. */
+// Where a window sits on its page, and how the page inside lines up with it.
 interface Hole {
-  /** The window's size next to the page inside it. */
+  // The window's size next to the page inside it.
   scale: number;
   radius: number;
   centerX: number;
   centerY: number;
-  /** The corner of the page inside. */
+  // The corner of the page inside.
   left: number;
   top: number;
-  /** The one point that stays put while zooming in. */
+  // The one point that stays put while zooming in.
   fixedX: number;
   fixedY: number;
 }
@@ -60,13 +60,13 @@ interface Placement {
   x: number;
   y: number;
   visible: boolean;
-  /** How much bigger than its window a page is, while held open. */
+  // How much bigger than its window a page is, while held open.
   swell: number;
 }
 
 const AT_REST: Placement = { scale: 1, x: 0, y: 0, visible: false, swell: 1 };
 
-/** Below this height the page scrolls as usual, so scrolling cannot zoom. */
+// Below this height the page scrolls as usual, so scrolling cannot zoom.
 const MIN_ZOOM_HEIGHT = 520;
 
 const clamp = (value: number, min: number, max: number) =>
@@ -88,24 +88,24 @@ class Site extends React.Component<Props, State> {
   private layout?: Layout;
   private watcher?: ResizeObserver;
 
-  /** Where the camera is. 0 is the outermost page, each whole step is one window in. */
+  // Where the camera is. 0 is the outermost page, each whole step is one window in.
   private depth: number;
-  /** How far a window is held open, from 0 to 1. */
+  // How far a window is held open, from 0 to 1.
   private opening = 0;
   private holes: Record<number, Hole> = {};
 
   private reducedMotion = false;
-  /** An animation is running, so anything else has to wait. */
+  // An animation is running, so anything else has to wait.
   private busy = false;
-  /** The address changed while busy, and still has to be followed. */
+  // The address changed while busy, and still has to be followed.
   private behind = false;
-  /** Keep the keyboard focus on the page when the page changes. */
+  // Keep the keyboard focus on the page when the page changes.
   private refocus = false;
 
   // Moving the camera by hand
   private from?: number;
   private reach?: number;
-  /** The page changed, and what is left of that scroll or swipe should not change it again. */
+  // The page changed, and what is left of that scroll or swipe should not change it again.
   private locked = false;
   private glide = new ScrollGlide();
   private pointer?: { x: number; y: number };
@@ -208,7 +208,7 @@ class Site extends React.Component<Props, State> {
     return this.layout as Layout;
   }
 
-  /** Every page is a circle just big enough to cover the screen. */
+  // Every page is a circle just big enough to cover the screen.
   private radius() {
     return (Math.hypot(this.state.width, this.state.height) / 2) * 1.02;
   }
@@ -227,7 +227,7 @@ class Site extends React.Component<Props, State> {
     );
   }
 
-  /** The window that leads from one page in the stack to the next. */
+  // The window that leads from one page in the stack to the next.
   private hole(index: number): Hole | undefined {
     if (this.holes[index]) return this.holes[index];
     const opening = this.windowTo(index, this.state.stack[index + 1]);
@@ -344,7 +344,7 @@ class Site extends React.Component<Props, State> {
 
   // ---- Moving the camera ----
 
-  /** setState, done once the page shows it. */
+  // setState, done once the page shows it.
   private update(
     change: Partial<State> | ((state: State) => Partial<State>)
   ): Promise<void> {
@@ -375,7 +375,7 @@ class Site extends React.Component<Props, State> {
     });
   }
 
-  /** The pages from the outermost to the one that fills the screen. */
+  // The pages from the outermost to the one that fills the screen.
   private here(): Stack {
     return this.state.stack.slice(0, Math.round(this.depth) + 1);
   }
@@ -421,7 +421,7 @@ class Site extends React.Component<Props, State> {
       id === "home" ? "Yudish Juwaheer" : `${titleOf(id)} - Yudish Juwaheer`;
   }
 
-  /** Zoom through a window on the page that fills the screen. */
+  // Zoom through a window on the page that fills the screen.
   private enter = async (id: string, passing = false) => {
     if (this.busy || this.dragged) return;
     this.takeOff();
@@ -443,7 +443,7 @@ class Site extends React.Component<Props, State> {
     await this.land(passing);
   };
 
-  /** Come back out to a page we went through. */
+  // Come back out to a page we went through.
   private out = async (to: number, passing = false) => {
     if (this.busy) return;
     this.takeOff();
@@ -478,7 +478,7 @@ class Site extends React.Component<Props, State> {
     return this.enter(id);
   };
 
-  /** The browser went back or forward: take the camera to that address. */
+  // The browser went back or forward: take the camera to that address.
   private follow() {
     const target = stackFrom(this.props.location);
     const here = this.here();
@@ -569,7 +569,7 @@ class Site extends React.Component<Props, State> {
 
   // ---- Scrolling, pinching and swiping move the camera by hand ----
 
-  /** The window to head for: the one near the pointer, or else the main one. */
+  // The window to head for: the one near the pointer, or else the main one.
   private aim(): string | undefined {
     const { stack, peeking } = this.state;
     if (peeking) return stack[stack.length - 1];
@@ -639,7 +639,7 @@ class Site extends React.Component<Props, State> {
     }
   }
 
-  /** Let go: carry on to the next page, or fall back to this one. */
+  // Let go: carry on to the next page, or fall back to this one.
   private async settle() {
     this.locked = false;
     if (this.busy || this.from === undefined) return;

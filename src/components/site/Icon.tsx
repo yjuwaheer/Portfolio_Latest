@@ -1,7 +1,7 @@
 import React from "react";
 
 interface Props {
-  /** Drawn on a 24 by 24 grid. */
+  // Drawn on a 24 by 24 grid.
   path: string;
   className: string;
   weight?: number;

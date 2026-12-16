@@ -39,13 +39,13 @@ const Page = ({ id }: { id: string }) => {
 interface Props {
   id: string;
   index: number;
-  /** A page is a circle around the screen, so that it fits in a window. */
+  // A page is a circle around the screen, so that it fits in a window.
   radius: number;
-  /** The page that fills the screen. The others are out of reach. */
+  // The page that fills the screen. The others are out of reach.
   active: boolean;
 }
 
-/** One page, as a circle the camera can move. */
+// One page, as a circle the camera can move.
 const Plate = ({ id, index, radius, active }: Props) => {
   const { layout } = useSite();
   const { width, height, padding } = layout;

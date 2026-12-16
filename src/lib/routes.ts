@@ -41,7 +41,7 @@ PROJECTS.forEach((project) => {
 
 export const pathOf = (id: string): string => PATHS[id] || "/";
 
-/** The menu entry a page belongs to. */
+// The menu entry a page belongs to.
 export const sectionOf = (id: string): string => {
   if (id === "home" || id === "lost") return id;
   return ABOUT.includes(id) ? "about" : "projects";
@@ -49,7 +49,7 @@ export const sectionOf = (id: string): string => {
 
 export const sameStack = (a: Stack, b: Stack): boolean => a.join() === b.join();
 
-/** The way in to a page for someone who opens its address directly. */
+// The way in to a page for someone who opens its address directly.
 const wayTo = (id: string): Stack => {
   if (id === "home") return ["home"];
   const chapter = ABOUT.indexOf(id);

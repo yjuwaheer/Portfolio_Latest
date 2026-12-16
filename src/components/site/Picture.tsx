@@ -4,7 +4,7 @@ import { WindowLook } from "../../data/windows";
 // Components
 import Icon from "./Icon";
 
-/** What a window shows: a picture or an icon, filling the circle around it. */
+// What a window shows: a picture or an icon, filling the circle around it.
 const Picture = ({ look, color }: { look: WindowLook; color?: string }) => {
   const { icon, picture, backdrop } = look;
 
