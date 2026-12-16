@@ -18,8 +18,8 @@ const PAGES: Record<string, WindowLook & { color: string }> = {
     color: "#FFFFFF",
     picture: {
       image: "/images/laptop.webp",
-      size: "600% 600%",
-      position: "80% 0",
+      size: "108% auto",
+      position: "50% 50%",
     },
   },
   projects: {

@@ -31,12 +31,18 @@
   .site > header,
   .site > footer {
     transition: opacity 0.16s;
+    pointer-events: none;
+  }
+
+  /* The space between these belongs to the page behind. */
+  .site:not(.flying) > header a,
+  .site:not(.flying) > footer button {
+    pointer-events: auto;
   }
 
   .site.flying > header,
   .site.flying > footer {
     opacity: 0;
-    pointer-events: none;
   }
 
   /* One page: a circle around the screen, so that it fits in a window. */
@@ -58,9 +64,12 @@
     @apply pointer-events-none invisible absolute inset-0 z-[8] overflow-hidden rounded-full;
   }
 
-  /* A window: a full stop with a ring around it, sized by the type beside it. */
+  /*
+   * A window: a full stop with a ring around it, sized by the type beside it.
+   * It lies above the laptop, whose picture has see-through corners.
+   */
   .window {
-    @apply relative inline-block rounded-full;
+    @apply relative z-[1] inline-block rounded-full;
     width: 0.62em;
     height: 0.62em;
     margin: 0 0.05em 0 0.1em;
@@ -175,6 +184,11 @@
   .pill[aria-pressed="true"] {
     @apply bg-ink;
     color: var(--page);
+  }
+
+  .laptop:focus-visible {
+    outline-offset: -22px;
+    border-radius: 30px;
   }
 
   /* Seen from inside a window, the laptop would be drawn far too large. */

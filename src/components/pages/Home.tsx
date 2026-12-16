@@ -20,6 +20,9 @@ const Home = () => {
         className="display leading-[0.98]"
         style={{ fontSize: layout.hello }}
       >
+        {layout.laptop.gaps.map((gap, index) => (
+          <span key={index} className="float-right clear-right" style={gap} />
+        ))}
         Hello, I'm Yud
         <span className="relative whitespace-nowrap">
           ı<Window to="about" dot />
@@ -36,7 +39,10 @@ const Home = () => {
         </span>
       </h1>
 
-      <div className="flex flex-wrap items-end gap-x-[12px] gap-y-[18px] short:gap-y-[10px] wide:flex-nowrap wide:gap-x-[56px] wide:gap-y-[30px]">
+      <div
+        className="flex flex-wrap items-end gap-x-[12px] gap-y-[18px] short:gap-y-[10px] wide:flex-nowrap wide:gap-x-[56px] wide:gap-y-[30px]"
+        style={{ paddingRight: layout.laptop.beside }}
+      >
         <div className="flex flex-[1_1_300px] flex-col items-start gap-[16px]">
           <p className="copy leading-[1.35]">
             I'm passionate about web development, and I'm always looking for
@@ -76,9 +82,9 @@ const Home = () => {
             See all projects
           </PageLink>
         </div>
-
-        <Laptop />
       </div>
+
+      <Laptop />
     </div>
   );
 };

@@ -1,5 +1,17 @@
 import { MEASURED } from "../data/text";
-import TextFitter from "./TextFitter";
+import TextFitter, { Gap } from "./TextFitter";
+
+/** The laptop on the homepage, standing at the bottom right of the screen. */
+export interface LaptopLayout {
+  width: number;
+  height: number;
+  right: number;
+  bottom: number;
+  /** What the text beside it keeps clear of. */
+  beside: number;
+  /** What the sentence above it keeps clear of, from the top down. */
+  gaps: Gap[];
+}
 
 /**
  * The sizes that depend on the screen, in pixels. Everything that only changes
@@ -13,7 +25,7 @@ export interface Layout {
   /** Where a page's content starts and ends, clear of the header and footer. */
   padding: string;
   hello: number;
-  laptop: number;
+  laptop: LaptopLayout;
   projects: number;
   project: (name: string) => number;
   /** The line about a project that has nothing else to show. */
@@ -24,6 +36,65 @@ export interface Layout {
   story: number;
   dad: number;
   lost: number;
+}
+
+/** The height of the laptop's picture next to its width. */
+const LAPTOP_RATIO = 0.917;
+/** The empty edges around the laptop in its picture. */
+const EMPTY = { above: 0.03, below: 0.022, right: 0.038 };
+/** How far in from the right the laptop reaches, down to each height. */
+const LAPTOP_SHAPE = [
+  { until: 0.24, reach: 0.662 },
+  { until: 0.52, reach: 0.707 },
+  { until: 1, reach: 0.932 },
+];
+/** The least space between the laptop and the sentence. */
+const CLEAR = 22;
+
+/**
+ * Stands the laptop in the corner of a w by h page. On a wide screen it reaches
+ * up beside the sentence, which is sentenceHeight tall and goes around it.
+ */
+function placeLaptop(
+  screen: number,
+  w: number,
+  h: number,
+  side: number,
+  bottom: number,
+  sentenceHeight: number
+): LaptopLayout {
+  const wide = screen >= 900;
+  const large = screen >= 600;
+  const width = wide
+    ? Math.min(500, w * 0.4, h * 0.72)
+    : large
+    ? Math.min(380, w * 0.46)
+    : Math.min(215, (w - 146) / 0.96);
+  const height = width * LAPTOP_RATIO;
+  const top = h - height * (1 - EMPTY.below);
+
+  const gaps: Gap[] = [];
+  if (wide) {
+    let end = 0;
+    const add = (until: number, gap: number) => {
+      const stop = Math.min(until, sentenceHeight);
+      if (stop > end) gaps.push({ width: gap, height: stop - end });
+      end = Math.max(end, stop);
+    };
+    add(top + EMPTY.above * height, 0);
+    LAPTOP_SHAPE.forEach(({ until, reach }) =>
+      add(top + until * height, reach * width + CLEAR)
+    );
+  }
+
+  return {
+    width,
+    height,
+    right: side - width * EMPTY.right,
+    bottom: bottom - height * EMPTY.below,
+    beside: large ? width * 0.97 + 20 : 0,
+    gaps,
+  };
 }
 
 export function getLayout(
@@ -38,20 +109,23 @@ export function getLayout(
   const bottom = 68;
   const w = width - side * 2;
   const h = height - top - bottom;
+  const helloHeight = h - (wide ? 226 : short ? 320 : 350);
+  const laptop = placeLaptop(width, w, h, side, bottom, helloHeight);
 
   return {
     width,
     height,
     wide,
     padding: `${top}px ${side}px ${bottom}px`,
-    hello: fitter.fit(
+    hello: fitter.fitAround(
       MEASURED.hello,
       w * 0.985,
-      h - (wide ? 226 : short ? 320 : 350),
+      helloHeight,
       0.98,
-      210
+      210,
+      laptop.gaps
     ),
-    laptop: wide ? Math.min(300, h * 0.42) : Math.min(150, width * 0.37),
+    laptop,
     projects: fitter.fit(
       MEASURED.projects,
       w * 0.985,
