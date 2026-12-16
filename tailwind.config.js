@@ -5,6 +5,13 @@ module.exports = {
     extend: {
       colors: {
         ink: "#17151F",
+        // The theme of the Tracker App, set in TrackerApp.tsx.
+        tracker: Object.fromEntries(
+          [50, 100, 200, 300, 400, 500, 600, 900].map((step) => [
+            step,
+            `var(--tracker-${step})`,
+          ])
+        ),
       },
       fontFamily: {
         sans: ['"Bricolage Grotesque"', '"Arial Narrow"', "sans-serif"],

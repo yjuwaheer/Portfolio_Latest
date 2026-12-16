@@ -36,3 +36,21 @@ export function useMemory<T>(key: string, initial: T) {
 
   return [value, setValue] as const;
 }
+
+type Change<T> = Partial<T> | ((value: T) => Partial<T>);
+
+// The same for an object, of which you change a few parts at a time.
+export function useRecord<T extends object>(key: string, initial: T) {
+  const [value, setValue] = useMemory(key, initial);
+
+  const change = useCallback(
+    (parts: Change<T>) =>
+      setValue((now) => ({
+        ...now,
+        ...(typeof parts === "function" ? parts(now) : parts),
+      })),
+    [setValue]
+  );
+
+  return [value, change] as const;
+}

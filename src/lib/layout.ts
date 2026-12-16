@@ -27,8 +27,14 @@ export interface Layout {
   hello: number;
   laptop: LaptopLayout;
   projects: number;
-  project: (name: string) => number;
-  // The line about a project that has nothing else to show.
+  // The name of a project, with "beside" pixels taken up on its right.
+  project: (name: string, beside?: number) => number;
+  // The inside of the frame beside the words about a project, on a wide screen.
+  frame: (name: string) => { width: number; height: number };
+  // How wide a phone is, with its frame, when it stands at the full height of a
+  // page. On a phone, that is the page itself.
+  phone: number;
+  // The line about a project, where it has room to be large.
   summary: number;
   avatar: number;
   hi: number;
@@ -50,6 +56,11 @@ const LAPTOP_SHAPE = [
 ];
 // The least space between the laptop and the sentence.
 const CLEAR = 22;
+
+// The words about a project, the space beside them and that under its name.
+export const PROJECT = { words: 300, across: 56, down: 26 };
+// The line around an app, on both sides together.
+const BORDER = 8;
 
 /**
  * Stands the laptop in the corner of a w by h page. On a wide screen it reaches
@@ -111,6 +122,15 @@ export function getLayout(
   const h = height - top - bottom;
   const helloHeight = h - (wide ? 226 : short ? 320 : 350);
   const laptop = placeLaptop(width, w, h, side, bottom, helloHeight);
+  const largest = wide ? Math.min(200, h * 0.178) : short ? 54 : 64;
+  const project = (name: string, beside = 0) =>
+    fitter.fit(
+      name.replace(/ /g, "~") + "●",
+      (w - beside) * (wide ? 0.98 : 0.92),
+      largest * 1.02,
+      1,
+      largest
+    );
 
   return {
     width,
@@ -133,15 +153,13 @@ export function getLayout(
       1.02,
       182
     ),
-    project: (name) =>
-      fitter.fit(
-        name.replace(/ /g, "~") + "●",
-        w * (wide ? 0.98 : 0.92),
-        wide ? 202 : 90,
-        1,
-        wide ? 200 : 84
-      ),
-    summary: wide ? Math.min(48, width * 0.036) : 28,
+    project,
+    frame: (name) => ({
+      width: w - PROJECT.words - PROJECT.across - BORDER,
+      height: h - project(name) - PROJECT.down - BORDER,
+    }),
+    phone: wide ? Math.max(280, Math.min(350, h * 0.486)) : w,
+    summary: wide ? Math.min(74, h * 0.11) : 17,
     avatar: wide ? Math.min(230, h * 0.3) : 104,
     hi: wide ? Math.min(110, width * 0.08) : Math.min(52, width * 0.13),
     passionate: fitter.fit(

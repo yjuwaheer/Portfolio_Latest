@@ -1,0 +1,578 @@
+/* The Trading App. Its sizes in cqw and cqh are shares of its own window. */
+.trading {
+  --blue: #336cff;
+  --blue-hover: #1557ff;
+  background: #f6f6f6;
+  color: #000000;
+  font-family: Poppins, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.trading .blue {
+  color: var(--blue);
+}
+
+.trading b {
+  font-weight: bold;
+}
+
+.trading .panel {
+  margin: 1cqw;
+  border: 3px solid #000000;
+  border-radius: 50px;
+  background-color: #ffffff;
+}
+
+/* At the top */
+.trading-nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  height: 75px;
+  padding: 0 12cqw;
+  border-bottom: 1px solid #9b9b9b;
+  background-color: #ffffff;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.trading-nav > div {
+  display: flex;
+  align-items: center;
+}
+
+.trading-logo {
+  padding-right: 2cqw;
+  font-size: 48px;
+}
+
+.trading-nav button {
+  padding: 0 2cqw;
+  color: #a1a1a1;
+}
+
+.trading-nav button:hover {
+  color: #000000;
+  text-decoration: underline 5px #ececec;
+}
+
+.trading-nav .trading-logout,
+.trading-nav .trading-logout:hover {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 0.5cqw;
+  padding: 1px 10px;
+  border: 5px solid #ed454a;
+  border-radius: 0 50px 50px 0;
+  background: #ed454a;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.trading-nav .trading-logout:hover {
+  border-color: #f12229;
+  background: #f12229;
+}
+
+/* A page: seven columns, of which the last two are for what stays in place. */
+.trading-page {
+  display: grid;
+  grid-template-rows: 100px 1fr 10px;
+  grid-template-columns: repeat(7, 1fr);
+  height: calc(100cqh - 75px);
+  padding: 2.5cqh 10cqw 0;
+  font-size: 24px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.trading-dashboard {
+  grid-template-rows: 100px 1fr 1fr 10px;
+}
+
+/* Keeps the last row, so that you can scroll a little past the end. */
+.trading-page::after {
+  content: "";
+  grid-row: -2 / -1;
+}
+
+.trading-search {
+  position: relative;
+  display: flex;
+  grid-row: 1 / 2;
+  grid-column: 2 / 4;
+}
+
+.trading-search input {
+  width: 75%;
+  margin-right: 1.5cqw;
+  border-radius: 50px 0 0 50px;
+  background: #ffffff;
+  font-size: 36px;
+  font-weight: bold;
+  outline: none;
+  text-align: center;
+}
+
+.trading ::placeholder {
+  color: #dbdbdb;
+  opacity: 1;
+}
+
+.trading-search > button {
+  display: flex;
+  align-items: center;
+  font-size: 40px;
+}
+
+.trading-search > button:hover {
+  color: var(--blue);
+}
+
+.trading-results {
+  position: absolute;
+  top: 60px;
+  z-index: 100;
+  width: 100%;
+  max-height: 300px;
+  padding: 1cqw;
+  overflow: hidden scroll;
+  border: 1px solid var(--blue);
+  background: #ffffff;
+}
+
+.trading-results span,
+.trading-results button {
+  font-size: 12px;
+}
+
+.trading-results button:hover {
+  text-decoration: underline var(--blue-hover);
+}
+
+.trading-main,
+.trading-holdings {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  grid-row: 2 / 3;
+  grid-column: 1 / 6;
+  padding: 2cqh 1cqw 2cqh 2cqw;
+}
+
+.trading-holdings {
+  grid-row: 3 / 4;
+}
+
+.trading-info .trading-main {
+  align-items: stretch;
+}
+
+.company-head {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+}
+
+.company-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 75px;
+  height: 75px;
+  margin: 10px;
+  border-radius: 50%;
+  background: #1b1b1b;
+  color: #ffffff;
+  font-size: 34px;
+}
+
+.company-price {
+  font-size: 19.2px;
+}
+
+.company-price span {
+  color: rgba(0, 0, 0, 0.5);
+  font-size: 11.2px;
+}
+
+.company-more {
+  margin-left: auto;
+  padding: 3px 2cqh;
+  border: 3px solid #000000;
+  border-radius: 10px;
+  background: var(--blue);
+  color: #ffffff;
+}
+
+.company-more:hover {
+  background: var(--blue-hover);
+}
+
+.company-buy {
+  background: #33ae5b;
+}
+
+.company-buy:hover {
+  background: #14943f;
+}
+
+.trading-chart {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.trading-chart > :first-child {
+  --width: 30cqw;
+  width: var(--width);
+  height: 40cqh;
+  border: 1px solid #000000;
+}
+
+.trading-info .trading-chart > :first-child {
+  --width: 40cqw;
+}
+
+.trading-chart svg {
+  width: var(--width);
+  max-width: none;
+  height: 40cqh;
+}
+
+.trading-beside {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 20cqw;
+  font-size: 19.2px;
+  font-weight: 500;
+}
+
+.trading-facts,
+.trading-buy,
+.trading-spans {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  width: 100%;
+  border: 3px solid var(--blue);
+  border-radius: 5px;
+}
+
+.trading-beside .trading-facts {
+  height: 65%;
+  padding: 1cqw;
+}
+
+.trading-buy {
+  justify-content: center;
+  height: 35%;
+  padding: 0.5cqw;
+}
+
+.trading-buy input,
+.trading-buy button {
+  width: 50%;
+  border: 2px solid #000000;
+  border-radius: 10px;
+  background: #ffffff;
+  text-align: center;
+}
+
+.trading-buy input {
+  height: 5cqh;
+  font-size: 28.8px;
+  font-weight: bolder;
+  outline: none;
+}
+
+.trading-buy input:focus,
+.trading-buy button:hover {
+  border-color: var(--blue);
+}
+
+.trading-buy button {
+  margin: 0.5cqh 0;
+  background: #93e426;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.trading-buy button:hover {
+  background: #76cc06;
+}
+
+.trading-spans {
+  padding: 1cqw;
+  font-weight: 500;
+}
+
+.trading-spans button {
+  padding-bottom: 1.2cqh;
+}
+
+.trading-spans button:hover {
+  font-weight: 800;
+}
+
+.trading-profile {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.trading-profile .trading-facts {
+  width: 20cqw;
+  height: 40cqh;
+  font-size: 19.2px;
+  font-weight: normal;
+}
+
+.trading-news {
+  --shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  padding: 5px;
+  border: 1px solid #000000;
+  border-radius: 5px;
+  box-shadow: var(--shadow), var(--shadow), var(--shadow);
+  font-size: 18px;
+  text-align: left;
+}
+
+/* What you own */
+.trading-title {
+  font-size: 30px;
+  font-weight: bolder;
+}
+
+.trading hr {
+  width: 100%;
+  height: 3px;
+  border: 0;
+  background: #c4c4c4;
+}
+
+.trading table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: separate;
+  border-spacing: 2px;
+}
+
+.trading th,
+.trading td {
+  padding: 0;
+}
+
+.trading th {
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.trading td {
+  font-weight: 400;
+}
+
+.trading-holdings th {
+  font-size: 20.8px;
+}
+
+.trading-holdings .trading-sell-column {
+  width: 8cqw;
+}
+
+.trading-sell {
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+}
+
+.trading-sell input,
+.trading-sell button {
+  width: 4cqw;
+  height: 4cqh;
+  padding: 1px 3px;
+  border: 2px solid #000000;
+  border-radius: 10px;
+  background: #ffffff;
+  font-size: 16px;
+  font-weight: bolder;
+  outline: none;
+  text-align: center;
+}
+
+.trading-sell button {
+  width: 3cqw;
+  background: #ed454a;
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.trading-sell button:hover {
+  background: #f12229;
+}
+
+.trading .trending {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  grid-row: 1 / 2;
+  grid-column: 1 / 2;
+  background: rgba(51, 108, 255, 0.32);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 2.4px;
+}
+
+.trending-shares {
+  display: flex;
+  align-items: center;
+  grid-row: 1 / 2;
+  grid-column: 2 / 6;
+}
+
+.trending-shares button {
+  --shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  padding-right: 25px;
+  font-size: 18px;
+  letter-spacing: 0.15em;
+  text-decoration: underline;
+  text-shadow: var(--shadow), var(--shadow);
+}
+
+.trending-shares button:hover {
+  color: var(--blue-hover);
+}
+
+/* Stays in place while the page scrolls, within the window of the app. */
+.glance,
+.trading-rates,
+.trading-go {
+  position: fixed;
+  right: 10%;
+  width: 19%;
+  padding: 2cqh 2.5cqw;
+}
+
+.trading .trading-go {
+  top: 12.5cqh;
+  padding: 1cqh 2.5cqw;
+  background-color: var(--blue);
+  color: #ffffff;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: 2.4px;
+  line-height: 1.5;
+}
+
+.trading .trading-go:hover {
+  background-color: var(--blue-hover);
+}
+
+.trading .trading-reset {
+  top: 26cqh;
+  background-color: #f03036;
+}
+
+.trading .trading-reset:hover {
+  background-color: #ff0f00;
+}
+
+.glance {
+  top: 27cqh;
+}
+
+.trading-portfolio .glance {
+  top: 40.5cqh;
+}
+
+.glance svg {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.glance-numbers {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.trading-currencies {
+  top: 12.5cqh;
+}
+
+.trading-coins {
+  top: 55cqh;
+}
+
+.trading-rates > :not(:first-child) {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5cqh 0;
+}
+
+.trading-rates span {
+  color: #757575;
+}
+
+.trading-currencies span {
+  padding-right: 2.5cqw;
+}
+
+/* The question or the bad news in the middle */
+.trading-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(170, 170, 170, 0.3);
+}
+
+.trading-dialog {
+  width: 300px;
+  padding: 3px;
+  border: 1px solid #dddddd;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #333333;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.trading-dialog > b {
+  display: block;
+  padding: 6px 16px;
+  border: 1px solid #dddddd;
+  border-radius: 3px;
+  background: #e9e9e9;
+}
+
+.trading-dialog > p {
+  padding: 8px 16px;
+}
+
+.trading-dialog > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 14px;
+  border-top: 1px solid #dddddd;
+}
+
+.trading-dialog button {
+  padding: 6px 16px;
+  border: 1px solid #c5c5c5;
+  border-radius: 3px;
+  background: #f6f6f6;
+  color: #454545;
+}

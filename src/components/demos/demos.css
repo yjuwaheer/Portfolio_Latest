@@ -1,0 +1,141 @@
+/* What the copies of the apps share: a frame, and a view that is scaled to fit it. */
+.app-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 4px solid theme("colors.ink");
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+/* On a phone, a window made for a desk is wider than its frame. */
+.app-frame[data-own-scroll] {
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  scrollbar-width: none;
+}
+
+/*
+ * The app's own screen, at the size it was made for. Inside it, 100cqw and
+ * 100cqh are the width and height of that screen.
+ */
+.app-view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  container-type: size;
+  transform-origin: 0 0;
+  font-stretch: 100%;
+  letter-spacing: 0;
+}
+
+/* Scrolls by itself. Site.tsx leaves it alone. */
+[data-own-scroll="down"] {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: #9b9b9b transparent;
+}
+
+.app-frame[data-own-scroll] [data-own-scroll="down"] {
+  overscroll-behavior-x: auto;
+  touch-action: pan-x pan-y;
+}
+
+[data-own-scroll="across"] {
+  overflow: auto hidden;
+  touch-action: pan-x;
+  scrollbar-width: none;
+}
+
+/* A picture of an app, as large as fits in the room it has. --shape is its width over its height. */
+.picture-room {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: flex-start;
+  justify-content: center;
+  container-type: size;
+}
+
+.picture {
+  position: relative;
+  display: block;
+  width: min(100cqw, 100cqh * var(--shape));
+  aspect-ratio: var(--shape);
+  overflow: hidden;
+  border: 4px solid theme("colors.ink");
+  border-radius: 20px;
+  background-color: #ffffff;
+  background-position: 50% 0;
+  background-repeat: no-repeat;
+  /* A hair larger than its frame, so that no edge shows. */
+  background-size: calc(100% + 2px) calc(100% + 2px);
+}
+
+/* Always as wide as the page. A short screen trims its bottom instead of its sides. */
+.picture-across {
+  width: 100%;
+  height: min(100cqh, 100cqw / var(--shape));
+  aspect-ratio: auto;
+  background-size: calc(100% + 2px) auto;
+}
+
+@media (min-width: 900px) {
+  .picture-room {
+    justify-content: flex-start;
+  }
+}
+
+/* Small pictures of a phone's screens, to pick one from. */
+.thumbnails {
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  margin-top: 8px;
+  container-type: size;
+}
+
+.thumbnails > div {
+  display: flex;
+  gap: 22px;
+}
+
+.thumbnails button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-underline-offset: 5px;
+}
+
+.thumbnails button:hover,
+.thumbnails [aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+
+.thumbnails img {
+  height: min(300px, 100cqh - 32px);
+  max-width: none;
+  aspect-ratio: 460 / 993;
+}
+
+@container (max-height: 150px) {
+  .thumbnails > div {
+    display: none;
+  }
+}
+
+.glyph {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}

@@ -1,29 +1,72 @@
 import React from "react";
 // Components
-import Calculator from "../demos/Calculator";
-import Screens from "../demos/Screens";
-import Whiteboard from "../demos/Whiteboard";
+import { COPIES } from "../demos";
+import LiveApp from "../demos/LiveApp";
+import { ScreenPicker, ScreenPicture } from "../demos/Screens";
 import Icon from "../site/Icon";
 import Window from "../site/Window";
 // Context
+import { useMemory } from "../../contexts/MemoryContext";
 import { useSite } from "../../contexts/SiteContext";
 // Data
 import { Project, projectAfter } from "../../data/projects";
+// Lib
+import { Layout, PROJECT } from "../../lib/layout";
 
 const CAP = "M1 9l11-5 11 5-11 5zM6 12v5q6 4 12 0v-5M22 10v6";
 
+const FREE = "minmax(0, 1fr)";
+
+// Where the name, the words and the project itself go.
+const gridOf = ({ wide, phone }: Layout, standing: boolean) => {
+  if (!wide) return `"name" auto "words" auto "show" ${FREE} / ${FREE}`;
+  return standing
+    ? `"name show" auto "words show" ${FREE} / ${FREE} ${phone}px`
+    : `"name name" auto "words show" ${FREE} / ${PROJECT.words}px ${FREE}`;
+};
+
 const ProjectPage = ({ project }: { project: Project }) => {
   const { layout } = useSite();
-  const { id, name, line, href, action, screens, demo, academic } = project;
+  // The project whose app is open. Opening another one closes it.
+  const [opened, setOpened] = useMemory("live app", "");
+  const { id, name, line, facts, href, action, live, screens } = project;
+  const { wide } = layout;
   const next = projectAfter(id);
-  // With nothing else to show, the words take the room.
-  const bare = !screens && !demo;
+  const copy = COPIES[id];
+  const standing = wide && !!copy?.phone;
+  // With nothing beside them, the words take the room.
+  const large = wide && (standing || !(copy || live || screens));
+
+  // Where the app opens in the page, the button does that.
+  const opens = wide && !!live;
+  const open = opens && opened === id;
+  const links: [string, string][] = [
+    ...(opens && href && action ? [[action, href] as [string, string]] : []),
+    ...(project.links || []),
+  ];
+  const note = open
+    ? "The real app is open. To move on, scroll anywhere outside it."
+    : wide
+      ? project.note
+      : project.phoneNote;
+  const small = large ? "copy" : "text-[15px] wide:text-[17px]";
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-[18px] wide:gap-[26px]">
+    <div
+      className="grid min-h-0 flex-1 gap-[12px]"
+      style={{
+        gridTemplate: gridOf(layout, standing),
+        gap: wide ? `${PROJECT.down}px ${PROJECT.across}px` : undefined,
+      }}
+    >
       <h1
-        className="display whitespace-nowrap leading-none"
-        style={{ fontSize: layout.project(name) }}
+        className="display whitespace-nowrap leading-none [grid-area:name]"
+        style={{
+          fontSize: layout.project(
+            name,
+            standing ? layout.phone + PROJECT.across : 0
+          ),
+        }}
       >
         {name}
         <Window
@@ -33,39 +76,90 @@ const ProjectPage = ({ project }: { project: Project }) => {
         />
       </h1>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-x-[12px] gap-y-[18px] short:gap-y-[10px] wide:flex-row wide:gap-x-[56px] wide:gap-y-[30px]">
-        <div
-          className={`flex flex-col items-start gap-[18px] ${
-            bare ? "flex-initial" : "flex-none wide:flex-[0_0_300px]"
+      <div className="flex min-w-0 flex-col items-start gap-[10px] [grid-area:words] wide:gap-[16px]">
+        <p
+          className={`[text-wrap:pretty] ${
+            large
+              ? "display max-w-[15em] leading-none"
+              : "text-[17px] font-bold leading-[1.25] wide:text-[25px] wide:leading-[1.16] wide:tracking-[-0.005em]"
           }`}
+          style={large ? { fontSize: layout.summary } : undefined}
         >
-          <p
-            className={`leading-[1.25] [text-wrap:pretty] ${
-              bare ? "max-w-[24em] font-bold" : "copy"
-            }`}
-            style={bare ? { fontSize: layout.summary } : undefined}
-          >
-            {line}
+          {line}
+        </p>
+        <p
+          className={`max-w-[34em] leading-[1.35] [text-wrap:pretty] ${small}`}
+        >
+          {facts}
+        </p>
+        {project.academic && (
+          <p className="flex items-center gap-[10px] font-bold">
+            <Icon path={CAP} className="h-[24px] w-[24px]" />
+            Academic project
           </p>
-          {academic && (
-            <p className="flex items-center gap-[10px] font-bold">
-              <Icon path={CAP} className="h-[24px] w-[24px]" />
-              Academic project
-            </p>
-          )}
-          <a
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="button"
+        )}
+        {(href || links.length > 0) && (
+          <div className="flex flex-wrap items-center gap-x-[20px] gap-y-[4px]">
+            {opens ? (
+              <button
+                type="button"
+                aria-pressed={open}
+                className="button"
+                onClick={() => setOpened(() => (open ? "" : id))}
+              >
+                {open ? "Close it" : "Use it here"}
+              </button>
+            ) : (
+              href && (
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="button"
+                >
+                  {action}
+                </a>
+              )
+            )}
+            {links.length > 0 && (
+              <div className="flex flex-wrap items-center gap-x-[20px] gap-y-[4px]">
+                {links.map(([label, address]) => (
+                  <a
+                    key={label}
+                    href={address}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-link underline decoration-2 underline-offset-[5px]"
+                  >
+                    {label}
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        {note && (
+          <p
+            role="status"
+            className={`max-w-[34em] leading-[1.35] [text-wrap:pretty] ${small}`}
           >
-            {action}
-          </a>
-        </div>
+            {note}
+          </p>
+        )}
+        {wide && copy?.Aside && <copy.Aside />}
+        {screens && <ScreenPicker project={project} />}
+      </div>
 
-        {screens && <Screens id={id} name={name} screens={screens} />}
-        {demo === "calculator" && <Calculator />}
-        {demo === "whiteboard" && <Whiteboard />}
+      <div className="min-h-0 min-w-0 [grid-area:show]">
+        {copy && <copy.App />}
+        {live && (
+          <LiveApp
+            project={project}
+            open={open}
+            onOpen={() => setOpened(() => id)}
+          />
+        )}
+        {screens && <ScreenPicture project={project} />}
       </div>
     </div>
   );

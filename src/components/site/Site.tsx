@@ -15,6 +15,7 @@ import { INK } from "../../data/site";
 import { colorOf } from "../../data/windows";
 // Lib
 import { getLayout, Layout } from "../../lib/layout";
+import { prefersLessMotion } from "../../lib/motion";
 import { pathOf, sameStack, Stack, stackFrom, titleOf } from "../../lib/routes";
 import ScrollGlide, { SCROLL_PAUSE } from "../../lib/ScrollGlide";
 import TextFitter, { DISPLAY_FONT } from "../../lib/TextFitter";
@@ -65,6 +66,20 @@ interface Placement {
 }
 
 const AT_REST: Placement = { scale: 1, x: 0, y: 0, visible: false, swell: 1 };
+
+// What has its own use for a swipe, a scroll or the arrow keys.
+const TYPING = "input, textarea";
+const OWN_TOUCH = `[data-own-scroll], ${TYPING}`;
+const OWN_WHEEL = '[data-own-scroll="down"], textarea';
+
+// Whether the wheel is for what it is over. An open app keeps it in any case.
+const scrollsByItself = (target: Element): boolean => {
+  if (target.tagName === "IFRAME") return true;
+  const list = target.closest(OWN_WHEEL);
+  if (!list) return false;
+  if (list.scrollHeight > list.clientHeight + 1) return true;
+  return !!list.parentElement && scrollsByItself(list.parentElement);
+};
 
 // Below this height the page scrolls as usual, so scrolling cannot zoom.
 const MIN_ZOOM_HEIGHT = 520;
@@ -135,9 +150,7 @@ class Site extends React.Component<Props, State> {
 
   componentDidMount() {
     const root = this.root.current as HTMLDivElement;
-    this.reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+    this.reducedMotion = prefersLessMotion();
 
     this.watcher = new ResizeObserver(this.resize);
     this.watcher.observe(root);
@@ -151,7 +164,7 @@ class Site extends React.Component<Props, State> {
         .load(DISPLAY_FONT)
         .then((fonts) => fonts.length && this.remeasure())
         .catch(() => {});
-      this.fontTimer = window.setTimeout(this.remeasure, 2500);
+      this.fontTimer = window.setTimeout(() => this.remeasure(), 2500);
     }
 
     this.resize();
@@ -191,7 +204,12 @@ class Site extends React.Component<Props, State> {
     this.setState({ width, height });
   };
 
-  private remeasure = () => {
+  private remeasure = (event?: Event) => {
+    // The apps bring fonts of their own, which change nothing about the site.
+    const arrived = (event as FontFaceSetLoadEvent | undefined)?.fontfaces;
+    const ours = ({ family }: FontFace) =>
+      DISPLAY_FONT.includes(family.replace(/"/g, ""));
+    if (arrived && !arrived.some(ours)) return;
     window.clearTimeout(this.fontTimer);
     if (!this.root.current) return;
     this.fitter.reset();
@@ -655,6 +673,7 @@ class Site extends React.Component<Props, State> {
 
   private wheel = (event: WheelEvent) => {
     if (this.state.height < MIN_ZOOM_HEIGHT) return;
+    if (!event.ctrlKey && scrollsByItself(event.target as Element)) return;
     event.preventDefault();
     this.pointer = { x: event.clientX, y: event.clientY };
     const lines = event.deltaMode === 1 ? 30 : 1;
@@ -668,7 +687,7 @@ class Site extends React.Component<Props, State> {
   private pointerDown = (event: React.PointerEvent) => {
     this.dragged = false;
     if (event.pointerType !== "touch") return;
-    if ((event.target as Element).closest("[data-own-touch]")) return;
+    if ((event.target as Element).closest(OWN_TOUCH)) return;
     this.touch = { id: event.pointerId, y: event.clientY };
     this.pointer = { x: event.clientX, y: event.clientY };
   };
@@ -701,6 +720,8 @@ class Site extends React.Component<Props, State> {
 
   private keydown = (event: KeyboardEvent) => {
     if (event.metaKey || event.altKey || event.ctrlKey) return;
+    const typing = (event.target as Element).closest?.(TYPING);
+    if (typing && event.key !== "Escape") return;
     const at = Math.round(this.depth);
     if (["Escape", "ArrowUp", "PageUp"].includes(event.key)) {
       event.preventDefault();

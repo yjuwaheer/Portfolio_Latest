@@ -186,6 +186,11 @@
     color: var(--page);
   }
 
+  /* In a row of these, the first one lines up with what is above it. */
+  .pill-outline {
+    box-shadow: inset 0 0 0 2px theme("colors.ink");
+  }
+
   .laptop:focus-visible {
     outline-offset: -22px;
     border-radius: 30px;

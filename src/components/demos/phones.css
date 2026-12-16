@@ -1,0 +1,697 @@
+/* The two apps made for a phone, and the phone around them. */
+.phone-shell {
+  width: 100%;
+  height: 100%;
+  padding: 11px;
+  overflow: hidden;
+  border-radius: 46px;
+  background: theme("colors.ink");
+}
+
+.phone-glass {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.phone-shell .phone-glass {
+  border-radius: 35px;
+}
+
+.phone-screen {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  color: #000000;
+  font-family: Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.33;
+}
+
+.phone-screen h2,
+.phone-screen h3,
+.phone-screen h4 {
+  font-weight: 700;
+}
+
+.phone-screen button {
+  text-align: left;
+}
+
+.phone-screen input,
+.phone-screen textarea {
+  color: #000000;
+  font-size: 14px;
+  line-height: 1.33;
+  outline-offset: 1px;
+}
+
+.phone-screen ::placeholder {
+  color: #a9a9a9;
+  opacity: 1;
+}
+
+.phone-screen [data-own-scroll] {
+  scrollbar-width: none;
+}
+
+.phone-status {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  padding: 0 26px 0 28px;
+  font-size: 15px;
+}
+
+.phone-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.phone-tabs {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex: none;
+  height: 49px;
+  border-top: 1px solid #d8d8d8;
+  background: #ffffff;
+}
+
+.phone-tabs button {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.phone-tabs .glyph {
+  font-size: 24px;
+}
+
+.phone-keys {
+  flex: none;
+  height: 48px;
+  background: #000000;
+}
+
+/* Recipe App. Its status bar lies over the app. */
+.recipe .phone-status {
+  margin-bottom: -40px;
+  padding-bottom: 8px;
+  color: #5f5f5f;
+}
+
+.recipe .phone-tabs button {
+  padding: 5px 0 4px;
+  color: #a6a09c;
+  font-size: 10px;
+  line-height: 12px;
+}
+
+.recipe .phone-tabs [aria-current] {
+  color: #000000;
+}
+
+.recipe .phone-tabs .glyph {
+  margin-bottom: 2px;
+}
+
+.recipe-home,
+.recipe-search,
+.recipe-add,
+.recipe-profile,
+.recipe-settings {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.recipe-home {
+  padding: 14px 0 0 20px;
+}
+
+.recipe-search,
+.recipe-add {
+  padding: 14px 20px 0;
+}
+
+.phone-shell .recipe-home,
+.phone-shell .recipe-search,
+.phone-shell .recipe-add,
+.phone-shell .recipe-profile {
+  padding-top: 40px;
+}
+
+.recipe-hello {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 40px;
+}
+
+.recipe-avatar {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border: 2px solid #fac46a;
+  border-radius: 50%;
+  background: #222222 url("./images/recipe-avatar.webp") center / cover;
+}
+
+.recipe-feed {
+  flex: 1;
+  min-height: 0;
+}
+
+.recipe-feed h3 {
+  margin-bottom: 10px;
+}
+
+.recipe-categories,
+.recipe-row {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 25px;
+  overflow: hidden;
+}
+
+.recipe-categories > div {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  width: 120px;
+  height: 120px;
+  border-radius: 10px;
+  color: #ffffff;
+}
+
+.recipe-categories i {
+  width: 60px;
+  height: 60px;
+  background: url("./images/recipe-categories.webp") 0 0 / 300% 100% no-repeat;
+}
+
+.recipe-row > div {
+  flex: none;
+  height: 150px;
+  background: 0 0 / 100% auto no-repeat;
+}
+
+.recipe-row .recipe-large {
+  width: 300px;
+  background-image: url("./images/recipe-cards.webp");
+}
+
+.recipe-row .recipe-large-edge {
+  width: 53px;
+  background-image: url("./images/recipe-cards-edge.webp");
+}
+
+.recipe-search-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 5px;
+  border-radius: 10px;
+  background: #faf7f1;
+}
+
+.recipe-search-bar input {
+  width: 78%;
+  height: 47px;
+  margin-left: 10px;
+  padding: 10px;
+  border-bottom: 0.5px solid #fac46a;
+  border-radius: 0;
+  background: none;
+  font-size: 15px;
+}
+
+.recipe-search-bar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 15%;
+  height: 46px;
+  border-radius: 10px;
+  background: #fac46a;
+  color: #ffffff;
+  font-size: 24px;
+}
+
+.recipe-filter {
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: flex-end;
+  justify-content: space-around;
+  width: 90px;
+  height: 26px;
+  margin-top: 15px;
+  border: 0.7px solid #fac46a;
+  border-radius: 5px;
+}
+
+.recipe-filter .glyph {
+  color: #fac46a;
+  font-size: 24px;
+}
+
+.recipe-none {
+  margin: auto;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.recipe-found {
+  flex: 1;
+  min-height: 0;
+  margin-top: 10px;
+}
+
+.recipe-card {
+  display: flex;
+  height: 165px;
+  margin-bottom: 20px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #f3e2e2;
+}
+
+.recipe-card > i {
+  flex: none;
+  width: 35%;
+  height: 100%;
+  margin-right: 3%;
+  border-radius: 10px;
+  background-repeat: no-repeat;
+}
+
+.recipe-photo {
+  background-image: url("./images/recipe-photos.webp");
+  background-size: 500% 100%;
+}
+
+.recipe-photo-edge {
+  background-image: url("./images/recipe-list-edge.webp");
+  background-size: 100% auto;
+}
+
+.recipe-card > div {
+  width: 60%;
+}
+
+.recipe-card h4 {
+  margin: 3px 0 6px;
+  font-size: 16px;
+  line-height: 19.5px;
+}
+
+.recipe-card p {
+  color: #8b8b8b;
+  line-height: 19.2px;
+}
+
+.recipe-card p b {
+  color: #000000;
+  font-style: italic;
+  font-weight: 700;
+}
+
+.recipe-next {
+  height: 25px;
+  overflow: hidden;
+}
+
+/* Scrolls as one, so it must not be a flexbox. */
+.recipe-add {
+  display: block;
+}
+
+.recipe-add h2 {
+  margin-bottom: 20px;
+  font-size: 18px;
+}
+
+.recipe-cover {
+  height: 200px;
+  margin-bottom: 20px;
+  background: url("./images/recipe-cover.webp") center / 100% 100% no-repeat;
+}
+
+.recipe-add label {
+  display: block;
+  margin-bottom: 30px;
+  font-size: 16px;
+}
+
+.recipe-add label > span {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.recipe-add [type="text"],
+.recipe-add textarea {
+  display: block;
+  width: 100%;
+  height: 50px;
+  padding: 10px;
+  border: 1px solid #8b8b8b;
+  border-radius: 5px;
+  background: #ffffff;
+}
+
+.recipe-add textarea {
+  height: 125px;
+  resize: none;
+}
+
+.recipe-time input {
+  --track: linear-gradient(90deg, #fac46a var(--at), #8b8b8b var(--at));
+  display: block;
+  width: 100%;
+  height: 40px;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+
+.recipe-time input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--track);
+}
+
+.recipe-time input::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--track);
+}
+
+.recipe-time input::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border: 3px solid #fac46a;
+  border-radius: 50%;
+  appearance: none;
+  background: #ffffff;
+}
+
+.recipe-time input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 3px solid #fac46a;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.recipe-time output {
+  display: block;
+  width: 100px;
+  margin-left: auto;
+  padding: 10px;
+  border: 1px solid #8b8b8b;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.recipe-submit {
+  margin-bottom: 20px;
+  padding: 15px 0;
+  border-radius: 10px;
+  background: #fac46a;
+  color: #ffffff;
+  font-weight: 700;
+  text-align: center;
+}
+
+.recipe-me {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 3px solid #fac46a;
+  text-align: center;
+}
+
+.phone-shell .recipe-me {
+  flex-basis: 40%;
+  gap: 0;
+  padding: 0;
+}
+
+.recipe-me .recipe-avatar {
+  width: 125px;
+  height: 125px;
+  border-width: 3px;
+}
+
+.recipe-me h2 {
+  margin-bottom: 5px;
+  font-size: 18px;
+}
+
+.recipe-me p {
+  font-size: 15px;
+}
+
+.recipe-me > b {
+  color: #fac46a;
+  letter-spacing: 1px;
+}
+
+.recipe-mine {
+  flex: 1;
+  min-height: 0;
+  padding: 20px 20px 0;
+  background: #f5f5f5;
+}
+
+.recipe-settings h2 {
+  padding: 15% 0;
+  background: #f5f5f5;
+  font-size: 24px;
+  text-align: center;
+}
+
+.recipe-settings > div {
+  padding: 30px 20px;
+}
+
+.recipe-settings p,
+.recipe-settings button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 10px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.recipe-settings .glyph {
+  color: #fac46a;
+  font-size: 26px;
+}
+
+.recipe-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+}
+
+.recipe-veil {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.recipe-sheet > div {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: #f5f5f5;
+}
+
+.recipe-close {
+  align-self: flex-end;
+  height: 29px;
+}
+
+.recipe-close svg {
+  margin-bottom: 5px;
+}
+
+.recipe-sheet h3 {
+  margin-bottom: 5px;
+  font-size: 17px;
+}
+
+.recipe-meal {
+  margin-bottom: 10px;
+  padding: 10px;
+  border: 1px solid #fac46a;
+  border-radius: 10px;
+  color: #fac46a;
+  font-weight: 700;
+}
+
+.recipe-meal[aria-pressed="true"] {
+  border-color: #000000;
+  background: #fac46a;
+  color: #ffffff;
+}
+
+/* Design App */
+.design .phone-status {
+  background: #fa9c56;
+  color: #ffffff;
+}
+
+.design .phone-tabs button {
+  color: #808080;
+}
+
+.design .phone-tabs [aria-current] {
+  color: #fa8532;
+}
+
+.design-kinds {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 60px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+
+.design-kinds button {
+  flex: none;
+  height: 60px;
+  margin-right: 10px;
+  padding: 0 15px;
+  color: #d6c9c1;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.design-kinds [aria-pressed="true"] {
+  color: #9e785e;
+}
+
+.design-title {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 5px;
+  padding-top: 8px;
+  color: #9e785e;
+  font-size: 30px;
+}
+
+.design-title .glyph {
+  color: #fa8532;
+  font-size: 32px;
+}
+
+.design-list {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 20px 0;
+}
+
+.design-card {
+  position: relative;
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+  padding: 10px;
+  overflow: hidden;
+  border: 1px solid #e7e7e9;
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+.design-card > i {
+  flex: none;
+  width: 100px;
+  height: 100px;
+  background: url("./images/design-logos.webp") 0 0 / 800% 100% no-repeat;
+}
+
+.design-card > div {
+  flex: none;
+  width: max-content;
+  max-width: 349px;
+}
+
+.design-card h4 {
+  color: #9e785e;
+  font-size: 20px;
+  line-height: 27px;
+}
+
+.design-card p {
+  width: 55%;
+  font-size: 13px;
+  line-height: 15.6px;
+}
+
+.design-card small {
+  display: block;
+  margin-top: 10px;
+  color: #a0a0a0;
+  font-size: 12px;
+}
+
+.design-card button {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  color: #fa8532;
+}
+
+.design-card .glyph {
+  width: auto;
+  height: 24px;
+}
+
+.design-none {
+  margin-top: 60%;
+  color: #c0c0c0;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+}
