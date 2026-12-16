@@ -1,31 +1,193 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+@layer base {
+  body {
+    margin: 0;
+  }
+
+  button,
+  input {
+    font: inherit;
+    letter-spacing: inherit;
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
 }
 
-body {
-  margin: 0;
-  font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans",
-    "Helvetica Neue", sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@layer components {
+  /* The site fills the screen, and everything on it is moved by Site.tsx. */
+  .site {
+    @apply relative h-screen min-h-[560px] overflow-hidden font-sans text-[19px] leading-[1.45] text-ink;
+    height: 100dvh;
+    font-stretch: 88%;
+  }
+
+  .site > header,
+  .site > footer {
+    transition: opacity 0.16s;
+  }
+
+  .site.flying > header,
+  .site.flying > footer {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* One page: a circle around the screen, so that it fits in a window. */
+  .plate {
+    @apply invisible absolute top-0 left-0 rounded-full outline-none;
+    background-color: var(--page);
+    transform-origin: 0 0;
+  }
+
+  .plate[inert] {
+    pointer-events: none;
+  }
+
+  .face {
+    @apply absolute flex flex-col;
+  }
+
+  .cover {
+    @apply pointer-events-none invisible absolute inset-0 z-[8] overflow-hidden rounded-full;
+  }
+
+  /* A window: a full stop with a ring around it, sized by the type beside it. */
+  .window {
+    @apply relative inline-block rounded-full;
+    width: 0.62em;
+    height: 0.62em;
+    margin: 0 0.05em 0 0.1em;
+    vertical-align: -0.07em;
+    box-shadow: 0 0 0 0.038em theme("colors.ink");
+    transition: scale 0.22s cubic-bezier(0.3, 1.7, 0.5, 1);
+  }
+
+  /* Always big enough for a finger. */
+  .window::before {
+    @apply absolute top-1/2 left-1/2 rounded-full;
+    content: "";
+    width: max(44px, 130%);
+    height: max(44px, 130%);
+    translate: -50% -50%;
+  }
+
+  .window:hover,
+  .window:focus-visible {
+    z-index: 5;
+  }
+
+  .small-type .window {
+    width: 0.86em;
+    height: 0.86em;
+    margin: 0 0.08em 0 0.16em;
+    vertical-align: -0.14em;
+    box-shadow: 0 0 0 0.07em theme("colors.ink");
+  }
+
+  .window.window-dot {
+    position: absolute;
+    left: calc(50% - 0.015em);
+    top: -0.015em;
+    width: 0.34em;
+    height: 0.34em;
+    margin: 0 0 0 -0.17em;
+    box-shadow: 0 0 0 0.026em theme("colors.ink");
+  }
+
+  /* The resume has no page to look into, so it grows and says what it is. */
+  .window-out:hover,
+  .window-out:focus-visible {
+    scale: 1.6;
+  }
+
+  .window-label {
+    @apply pointer-events-none absolute left-1/2 whitespace-nowrap rounded-[15px] bg-ink px-[12px] pt-[5px] pb-[6px] text-[16px] font-bold leading-[1.2] tracking-normal opacity-0;
+    bottom: calc(100% + 9px);
+    color: var(--page);
+    translate: -50% 0;
+    scale: 0.5714;
+    transition: opacity 0.12s;
+  }
+
+  .window-out:hover .window-label,
+  .window-out:focus-visible .window-label {
+    opacity: 1;
+  }
+
+  .flying .window {
+    scale: 1;
+    transition: none;
+  }
+
+  .flying .window-label {
+    opacity: 0;
+  }
+
+  @media (hover: none), (max-width: 599px) {
+    .window-label {
+      display: none;
+    }
+  }
+
+  /* Type */
+  .display {
+    @apply font-extrabold tracking-[-0.02em];
+    font-stretch: 75%;
+  }
+
+  .copy {
+    @apply text-[19px] short:text-[17px] wide:text-[21px];
+  }
+
+  /* Things to press */
+  .text-link {
+    @apply inline-flex min-h-[44px] items-center font-bold;
+  }
+
+  .text-link:not(.underline):hover {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+  }
+
+  .name-link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.1em;
+  }
+
+  .button {
+    @apply inline-flex min-h-[52px] items-center rounded-[26px] bg-ink px-[26px] font-extrabold;
+    color: var(--page);
+  }
+
+  .pill {
+    @apply inline-flex min-h-[44px] items-center rounded-[22px] px-[16px] font-bold;
+  }
+
+  .pill[aria-pressed="true"] {
+    @apply bg-ink;
+    color: var(--page);
+  }
+
+  /* Seen from inside a window, the laptop would be drawn far too large. */
+  .deep .laptop {
+    visibility: hidden;
+  }
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
-    monospace;
-}
-
-a {
-  text-decoration: none;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

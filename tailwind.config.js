@@ -3,15 +3,18 @@ module.exports = {
   content: ["./src/**/*.{html,js,ts,jsx,tsx}"],
   theme: {
     extend: {
-      keyframes: {
-        blink: {
-          '0%': { opacity: '0' },
-          '100%': { opacity: '0.7' },
-        }
+      colors: {
+        ink: "#17151F",
       },
-      animation: {
-        'blink': 'blink 1s infinite',
-      }
+      fontFamily: {
+        sans: ['"Bricolage Grotesque"', '"Arial Narrow"', "sans-serif"],
+      },
+      screens: {
+        // src/lib/layout.ts measures with the same sizes.
+        short: { raw: "(max-height: 719px) and (max-width: 899px)" },
+        wide: "900px",
+        roomy: "1100px",
+      },
     },
   },
   plugins: [],

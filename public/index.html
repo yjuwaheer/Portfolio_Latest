@@ -7,6 +7,34 @@
     <meta name="theme-color" content="#000000" />
     <meta name="portfolio" content="Portfolio Yudish Juwaheer" />
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/notion_avatar_transparent.png" />
+    <link
+      rel="preload"
+      href="%PUBLIC_URL%/fonts/bricolage-grotesque.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <style>
+      @font-face {
+        font-family: "Bricolage Grotesque";
+        font-weight: 200 800;
+        font-stretch: 75% 100%;
+        font-display: swap;
+        src: url("%PUBLIC_URL%/fonts/bricolage-grotesque.woff2") format("woff2");
+      }
+      /* Letters with rarer accents. Only fetched by a page that uses one. */
+      @font-face {
+        font-family: "Bricolage Grotesque";
+        font-weight: 200 800;
+        font-stretch: 75% 100%;
+        font-display: swap;
+        src: url("%PUBLIC_URL%/fonts/bricolage-grotesque-ext.woff2") format("woff2");
+        unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5,
+          U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F,
+          U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+          U+A720-A7FF;
+      }
+    </style>
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
