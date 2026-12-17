@@ -135,13 +135,15 @@ export const AllScreens = ({ project }: { project: Project }) => {
             screen={screen}
             className="picture-whole"
           />
-          <p className="caption">
-            {screen.name}
-            {isFilm(screen) && (
-              // Larger than its icon, for a finger.
-              <Pause project={project} className="-m-[11px] p-[11px]" />
-            )}
-          </p>
+          {list.length > 1 && (
+            <p className="caption">
+              {screen.name}
+              {isFilm(screen) && (
+                // Larger than its icon, for a finger.
+                <Pause project={project} className="-m-[11px] p-[11px]" />
+              )}
+            </p>
+          )}
         </div>
       ))}
     </div>

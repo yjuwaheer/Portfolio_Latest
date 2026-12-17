@@ -1,4 +1,4 @@
-import { PROJECTS } from "./projects";
+import { ARCHIVED, CURRENT, Project } from "./projects";
 
 // Some words, or a link.
 export type Part = string | { text: string; href: string };
@@ -53,6 +53,35 @@ export const findChapter = (id: string) =>
 
 const plain = (part: Part) => (typeof part === "string" ? part : part.text);
 
+const NUMBERS = [
+  "No",
+  "One",
+  "Two",
+  "Three",
+  "Four",
+  "Five",
+  "Six",
+  "Seven",
+  "Eight",
+  "Nine",
+  "Ten",
+  "Eleven",
+  "Twelve",
+];
+const YEARS = ARCHIVED.map((project) => project.year);
+const FIRST = Math.min(...YEARS);
+const LAST = Math.max(...YEARS);
+
+export const ARCHIVE = {
+  title: `Archive, ${FIRST} to ${LAST}`,
+  line: `${
+    NUMBERS[ARCHIVED.length] || ARCHIVED.length
+  } older projects, from ${FIRST} ${LAST - FIRST > 1 ? "to" : "and"} ${LAST}`,
+};
+
+const listed = (projects: Project[]) =>
+  projects.map((project) => project.name.replace(/ /g, "~") + "●").join(" ");
+
 /**
  * The big texts as they are measured to fill a page. ● stands for a window, and
  * ~ for a space that must not break.
@@ -60,9 +89,8 @@ const plain = (part: Part) => (typeof part === "string" ? part : part.text);
 export const MEASURED = {
   hello:
     "Hello, I'm Yudish, a software developer, based in St●~John's, Newfoundland, Canada●",
-  projects: PROJECTS.map(
-    (project) => project.name.replace(/ /g, "~") + "●"
-  ).join(" "),
+  projects: listed(CURRENT),
+  archive: listed(ARCHIVED),
   passionate: "Passionate at crafting websites●",
   story: STORY.map(
     (chapter) => [...chapter.parts, chapter.last].map(plain).join("") + "●"

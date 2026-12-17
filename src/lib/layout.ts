@@ -37,7 +37,9 @@ export interface Layout {
   across: number;
   hello: number;
   laptop: LaptopLayout;
+  // The names on the Projects page, and those in the Archive.
   projects: number;
+  archive: number;
   // The name of a project, with "beside" pixels taken up on its right.
   project: (name: string, beside?: number) => number;
   // The place for a project on a wide screen. It ends at the right edge and keeps
@@ -176,6 +178,12 @@ export function getLayout(
     };
   };
 
+  // Names that fill a page, next to what else is on it. On a phone they scroll.
+  const names = (text: string, rest: number) =>
+    wide
+      ? fitter.fit(text, w * 0.985, h - rest, 1.02, 182)
+      : Math.min(72, w * 0.148);
+
   return {
     width,
     height,
@@ -193,9 +201,8 @@ export function getLayout(
         )
       : Math.min(92, w * 0.168),
     laptop,
-    projects: wide
-      ? fitter.fit(MEASURED.projects, w * 0.985, h - 124, 1.02, 182)
-      : Math.min(72, w * 0.148),
+    projects: names(MEASURED.projects, 140),
+    archive: names(MEASURED.archive, 124),
     project,
     place,
     frame: (name) => {

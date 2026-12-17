@@ -1,70 +1,32 @@
 import React from "react";
 // Components
-import PageLink from "../site/PageLink";
-import Window from "../site/Window";
+import ProjectList, { Entry, Hint } from "./ProjectList";
 // Context
 import { useSite } from "../../contexts/SiteContext";
 // Data
-import { PROJECTS } from "../../data/projects";
+import { CURRENT } from "../../data/projects";
+import { ARCHIVE } from "../../data/text";
 
 const Projects = () => {
-  const { layout, hint, setHint, peek, unpeek } = useSite();
-  const { wide } = layout;
+  const { projects, wide } = useSite().layout;
 
   return (
-    <div className="flex flex-1 flex-col justify-between gap-[14px]">
-      <h1 className="display text-[26px] leading-[1.2]">Projects</h1>
-
-      <p
-        className="display leading-[1.02]"
-        style={{ fontSize: layout.projects }}
-      >
-        {PROJECTS.map(({ id, name, line }, index) => {
-          const look = () => {
-            setHint(line);
-            peek(id);
-          };
-          return (
-            <span
-              key={id}
-              className="mb-[18px] block wide:mb-0 wide:inline"
-            >
-              <span className="whitespace-nowrap">
-                <PageLink
-                  to={id}
-                  className="name-link"
-                  onPointerEnter={look}
-                  onPointerLeave={unpeek}
-                  onFocus={look}
-                  onBlur={unpeek}
-                >
-                  {name}
-                </PageLink>
-                <Window
-                  to={id}
-                  main={index === 0}
-                  onLook={() => setHint(line)}
-                />
-              </span>{" "}
-              {!wide && (
-                <span className="block text-[17px] font-normal leading-[1.35] tracking-normal [font-stretch:88%]">
-                  {line}
-                </span>
-              )}
-            </span>
-          );
-        })}
-      </p>
-
-      {wide && (
-        <p
-          aria-live="polite"
-          className="copy min-h-[2.7em] max-w-[62ch] leading-[1.35]"
-        >
-          {hint || "Point at a window to look inside. Press it to go in."}
-        </p>
-      )}
-    </div>
+    <ProjectList title="Projects" projects={CURRENT} size={projects}>
+      <div className="mt-[18px] wide:mt-0 wide:flex wide:items-center wide:justify-between wide:gap-[40px]">
+        <Hint />
+        <div>
+          <p
+            className="display leading-[1.02]"
+            style={{ fontSize: wide ? 68 : projects }}
+          >
+            <Entry id="archive" line={ARCHIVE.line} />
+          </p>
+          {!wide && (
+            <p className="text-[17px] leading-[1.35]">{ARCHIVE.line}</p>
+          )}
+        </div>
+      </div>
+    </ProjectList>
   );
 };
 

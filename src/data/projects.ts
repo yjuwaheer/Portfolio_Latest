@@ -26,7 +26,8 @@ export interface Project {
   id: string;
   name: string;
   line: string;
-  // When it was made, with what, and anything good to know.
+  year: number;
+  // What it was made with, and anything good to know. It goes on from "Made in 2026".
   facts: string;
   // Where the button goes, and what it says.
   href?: string;
@@ -43,11 +44,14 @@ export interface Project {
   /**
    * What fills the rest of the page: the app itself, or pictures to flip
    * through. Those all have the same shape, their width divided by their height.
+   * With only one picture there is nothing to flip, and its name is not shown.
    * A project in src/components/demos/index.ts shows its own copy instead.
    */
   live?: LiveApp;
   screens?: { shape: number; list: Screen[] };
   academic?: boolean;
+  // An older project: it moves from the Projects page to the Archive.
+  archived?: boolean;
   // Also list it on the home page.
   featured?: boolean;
 }
@@ -57,17 +61,89 @@ const phone = (image: string): WindowLook => ({
   picture: { image, size: "104% auto", position: "50% 24%" },
 });
 
+// One picture of a site, taken in a window of 1424 by 800.
+const site = (image: string, shows: string) => ({
+  shape: 1.78,
+  list: [{ name: "Home", image, shows }],
+});
+
 /**
  * Every project on the site, in order. To add one, add an entry here: its
  * window, page, address and place in the list all follow from it.
  */
 export const PROJECTS: Project[] = [
   {
+    id: "petit-pas",
+    name: "Petit Pas",
+    line: "A French course, one small step a day",
+    year: 2026,
+    facts: "with Next.js, React and TypeScript.",
+    href: "https://petitpasweb.vercel.app",
+    action: "Open the app",
+    color: "#A9BBFF",
+    look: {
+      icon: "M7.5 2.5c2 0 3 2 3 4.5s-1 4.5-2.5 4.5S4.5 9.5 4.5 7s1-4.5 3-4.5zM5.5 14.5h4V16a2 2 0 0 1-4 0zM16.5 6.5c-2 0-3 2-3 4.5s1 4.5 2.5 4.5 3.5-2 3.5-4.5-1-4.5-3-4.5zM14.5 18.5h4V20a2 2 0 0 1-4 0z",
+    },
+    screens: site("/images/apps/petit-pas.webp", "The Petit Pas site"),
+    featured: true,
+  },
+  {
+    id: "where-ya-to",
+    name: "Where Ya To",
+    line: "A free-roam Newfoundland, starting in St. John's",
+    year: 2026,
+    facts: "with Next.js, React Three Fiber and Rapier.",
+    href: "https://where-ya-to.vercel.app",
+    action: "Open the app",
+    color: "#F9A8F5",
+    look: {
+      picture: {
+        image: "/images/apps/where-ya-to.webp",
+        size: "450% auto",
+        position: "11.4% 98%",
+      },
+    },
+    screens: site("/images/apps/where-ya-to.webp", "The Where Ya To site"),
+    featured: true,
+  },
+  {
+    id: "cascade",
+    name: "Cascade",
+    line: "Live multiplayer CSS battles",
+    year: 2026,
+    facts: "with Next.js, React and Tailwind.",
+    href: "https://cascadeweb-tau.vercel.app",
+    action: "Open the app",
+    color: "#FFDD4A",
+    look: {
+      picture: {
+        image: "/images/apps/cascade.webp",
+        size: "960% auto",
+        position: "62% 53.5%",
+      },
+    },
+    screens: site("/images/apps/cascade.webp", "The Cascade site"),
+  },
+  {
+    id: "estateflow",
+    name: "EstateFlow",
+    line: "Property management for Canadian landlords and teams",
+    year: 2026,
+    facts: "with Next.js, React, Three.js and Supabase.",
+    href: "https://estateflowhq.vercel.app",
+    action: "Open the app",
+    color: "#8FE8C0",
+    look: { icon: "M3 11.5l9-8 9 8M5.5 9.5V20.5h13V9.5M10 20.5v-6h4v6" },
+    screens: site("/images/apps/estateflow.webp", "The EstateFlow site"),
+    featured: true,
+  },
+  {
     id: "tracker",
     name: "Tracker App",
     line: "A tracker app (tasks + projects) built with electron",
+    year: 2021,
     facts:
-      "Made in 2021 with Electron, React, TypeScript and Tailwind. It is a desktop app, so here is a copy of its window. The menu, the tasks and the settings all work.",
+      "with Electron, React, TypeScript and Tailwind. It is a desktop app, so here is a copy of its window. The menu, the tasks and the settings all work.",
     href: "/documents/Tracker.Setup.1.0.0.exe",
     action: "Download for Windows",
     phoneNote: "Press a window to turn it sideways and use it.",
@@ -75,24 +151,28 @@ export const PROJECTS: Project[] = [
     look: {
       icon: "M6 4.5h12V21H6zM9.5 2.5h5v4h-5zM9 11h1M12.5 11H15M9 15.5h1M12.5 15.5H15",
     },
+    archived: true,
   },
   {
     id: "recipe",
     name: "Recipe App",
     line: "A recipe app built with react native",
+    year: 2022,
     facts:
-      "Made in 2022 with React Native and Expo. The real app finds its recipes through the Edamam API. This copy holds five of them.",
+      "with React Native and Expo. The real app finds its recipes through the Edamam API. This copy holds five of them.",
     href: "https://github.com/yjuwaheer/Recipe_App",
     action: "View on GitHub",
     color: "#FEC647",
     look: phone("/images/recipe1.webp"),
+    archived: true,
   },
   {
     id: "calculator",
     name: "Calculator App",
     line: "A calculator app built with react",
+    year: 2021,
     facts:
-      "Made in 2021 with React. It comes in three sets of colours, with a light and a dark mode.",
+      "with React. It comes in three sets of colours, with a light and a dark mode.",
     href: "https://calculator-react-jet.vercel.app/",
     action: "Open the app",
     links: [["See the code", "https://github.com/yjuwaheer/Calculator_React"]],
@@ -105,13 +185,14 @@ export const PROJECTS: Project[] = [
       phoneImage: "/images/apps/calculator-phone.webp",
       width: 1040,
     },
+    archived: true,
   },
   {
     id: "whiteboard",
     name: "Whiteboard App",
     line: "A collaboration board built with nodejs",
-    facts:
-      "Made in 2021 with Node, Express and Socket.IO, at the HackFrost hackathon.",
+    year: 2021,
+    facts: "with Node, Express and Socket.IO, at the HackFrost hackathon.",
     href: "https://whiteboard-hackathon.onrender.com/trial",
     action: "Open the app",
     links: [
@@ -126,23 +207,27 @@ export const PROJECTS: Project[] = [
       width: 1040,
       wakeSign: "https://whiteboard-hackathon.onrender.com/assets/YOOT.png",
     },
+    archived: true,
   },
   {
     id: "design",
     name: "Design App",
     line: "Design resources",
+    year: 2022,
     facts:
-      "Made in 2022 with React Native, Expo and Firebase. This copy holds eight of its resources.",
+      "with React Native, Expo and Firebase. This copy holds eight of its resources.",
     href: "https://github.com/yjuwaheer/React_Native_DesRsc",
     action: "View on GitHub",
     color: "#CEB9FE",
     look: phone("/images/design1.webp"),
+    archived: true,
   },
   {
     id: "mad-wizard",
     name: "Mad Wizard",
     line: "A game built with C++ & SFML",
-    facts: "Made in 2022 by a team of four, with C++, SFML and GLSL shaders.",
+    year: 2022,
+    facts: "by a team of four, with C++, SFML and GLSL shaders.",
     href: "https://www.youtube.com/watch?v=PsfP5HsXaV0",
     action: "Watch on YouTube",
     links: [["Trailer", "https://www.youtube.com/watch?v=2XRu783aE84"]],
@@ -177,13 +262,15 @@ export const PROJECTS: Project[] = [
       ],
     },
     academic: true,
+    archived: true,
   },
   {
     id: "trading",
     name: "Trading App",
     line: "A web app made for my web development university course. It allows users to trade with in-built virtual currency.",
+    year: 2021,
     facts:
-      "Made in 2021 with Node, Express, EJS and MongoDB. The real site is offline, so here is a copy of it. Its prices and company figures are samples.",
+      "with Node, Express, EJS and MongoDB. The real site is offline, so here is a copy of it. Its prices and company figures are samples.",
     note: "Its Home and Learn pages are not in this copy.",
     phoneNote: "Press a window to turn it sideways and use it.",
     color: "#C0EA10",
@@ -191,13 +278,14 @@ export const PROJECTS: Project[] = [
       icon: "M6 5v3M6 15v4M4 8h4v7H4zM12 3v4M12 13v4M10 7h4v6h-4zM18 8v3M18 17v3M16 11h4v6h-4z",
     },
     academic: true,
-    featured: true,
+    archived: true,
   },
   {
     id: "forum",
     name: "Forum App",
     line: "A web app for users to ask questions. Tried to replicate Reddit.",
-    facts: "Made in 2022 with React, Firebase, Tailwind and Chakra UI.",
+    year: 2022,
+    facts: "with React, Firebase, Tailwind and Chakra UI.",
     href: "https://reddit-clone-yjuwaheer.vercel.app/",
     action: "Open the app",
     links: [["See the code", "https://github.com/yjuwaheer/Reddit_Clone"]],
@@ -208,13 +296,14 @@ export const PROJECTS: Project[] = [
     },
     color: "#FFB67D",
     look: { icon: "M3 4h12v8H8l-3 3v-3H3zM18 9h3v8h-2v3l-3-3H9v-2" },
-    featured: true,
+    archived: true,
   },
   {
     id: "todo",
     name: "Todo App",
     line: "A web app to store and organize tasks in 4 categories. Uses local storage to persist data.",
-    facts: "Made in 2021 with React.",
+    year: 2021,
+    facts: "with React.",
     href: "https://todo-app-react-kappa.vercel.app/",
     action: "Open the app",
     links: [["See the code", "https://github.com/yjuwaheer/Todo_App_React"]],
@@ -225,13 +314,13 @@ export const PROJECTS: Project[] = [
     },
     color: "#19E3D7",
     look: { icon: "M4 12.5l5.5 5.5L20.5 6" },
-    featured: true,
+    archived: true,
   },
 ];
 
+// The new ones are on the Projects page, and the others in the Archive.
+export const CURRENT = PROJECTS.filter((project) => !project.archived);
+export const ARCHIVED = PROJECTS.filter((project) => project.archived);
+
 export const findProject = (id: string) =>
   PROJECTS.find((project) => project.id === id);
-
-// The project after this one, or undefined after the last.
-export const projectAfter = (id: string): Project | undefined =>
-  PROJECTS[PROJECTS.findIndex((project) => project.id === id) + 1];

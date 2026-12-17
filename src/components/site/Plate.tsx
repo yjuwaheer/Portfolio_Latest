@@ -4,6 +4,7 @@ import Footer from "./Footer";
 import Header from "./Header";
 import Picture from "./Picture";
 import About from "../pages/About";
+import Archive from "../pages/Archive";
 import Dad from "../pages/Dad";
 import Home from "../pages/Home";
 import Lost from "../pages/Lost";
@@ -23,6 +24,7 @@ import { Stack, titleOf } from "../../lib/routes";
 const PAGES: Record<string, React.ComponentType> = {
   home: Home,
   projects: Projects,
+  archive: Archive,
   about: About,
   dad: Dad,
   more: More,

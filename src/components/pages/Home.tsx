@@ -7,7 +7,7 @@ import Window from "../site/Window";
 // Context
 import { useSite } from "../../contexts/SiteContext";
 // Data
-import { PROJECTS } from "../../data/projects";
+import { CURRENT } from "../../data/projects";
 import { LINKS } from "../../data/site";
 
 const Home = () => {
@@ -59,24 +59,22 @@ const Home = () => {
           <h2 className="mb-[4px] text-[19px] font-extrabold [font-stretch:75%]">
             Featured
           </h2>
-          {PROJECTS.filter((project) => project.featured).map(
-            ({ id, name }) => (
-              <span
-                key={id}
-                className="display small-type whitespace-nowrap text-[38px] leading-[1.3] wide:text-[31px] wide:leading-[1.4]"
+          {CURRENT.filter((project) => project.featured).map(({ id, name }) => (
+            <span
+              key={id}
+              className="display small-type whitespace-nowrap text-[38px] leading-[1.3] wide:text-[31px] wide:leading-[1.4]"
+            >
+              <PageLink
+                to={id}
+                className="name-link"
+                onPointerEnter={() => peek(id)}
+                onPointerLeave={unpeek}
               >
-                <PageLink
-                  to={id}
-                  className="name-link"
-                  onPointerEnter={() => peek(id)}
-                  onPointerLeave={unpeek}
-                >
-                  {name}
-                </PageLink>
-                <Window to={id} />
-              </span>
-            )
-          )}
+                {name}
+              </PageLink>
+              <Window to={id} />
+            </span>
+          ))}
           <PageLink
             to="projects"
             className="text-link underline decoration-2 underline-offset-[5px]"

@@ -9,7 +9,7 @@ import {
 } from "@testing-library/react";
 import App from "./App";
 // Data
-import { PROJECTS } from "./data/projects";
+import { ARCHIVED, CURRENT, Project, PROJECTS } from "./data/projects";
 
 beforeEach(() => {
   window.ResizeObserver = class {
@@ -31,10 +31,18 @@ const open = (path: string) => {
 // The name of the page that fills the screen. The others are hidden.
 const page = () => screen.getByRole("region").getAttribute("aria-label");
 
+// The name of the page after a project.
+const nameAfter = (project: Project) => {
+  const list = project.archived ? ARCHIVED : CURRENT;
+  const next = list[list.indexOf(project) + 1];
+  return next ? next.name : project.archived ? "Home" : "Archive";
+};
+
 test.each([
   ["/", "Home"],
   ["/projects", "Projects"],
   ["/projects/", "Projects"],
+  ["/projects/archive", "Archive"],
   ["/about", "About"],
   ["/about/story", "My brief story"],
   ["/about/dad", "Dad"],
@@ -47,15 +55,56 @@ test.each([
   expect(document.title).toContain(name === "Home" ? "Yudish" : name);
 });
 
-test("every project has a page that leads on to the next, and the last one home", () => {
-  PROJECTS.forEach((project, index) => {
+test("every project has a page that leads on to the next", () => {
+  PROJECTS.forEach((project) => {
     const { unmount } = open(`/projects/${project.id}`);
-    const next = PROJECTS[index + 1];
-    const name = next ? `Next, ${next.name}` : "Home";
+    const next = nameAfter(project);
+    const name = next === "Home" ? next : `Next, ${next}`;
     const shown = within(screen.getByRole("region"));
     expect(shown.getByRole("link", { name })).toBeInTheDocument();
-    expect(shown.getByText(project.facts)).toBeInTheDocument();
+    expect(
+      shown.getByText(`Made in ${project.year} ${project.facts}`)
+    ).toBeInTheDocument();
+    expect(!!shown.queryByText("Archived project")).toBe(!!project.archived);
+    expect(!!shown.queryByText("Academic project")).toBe(!!project.academic);
     unmount();
+  });
+});
+
+test("the new projects are on the Projects page, and the others in the Archive", async () => {
+  open("/projects");
+  const shown = () => within(screen.getByRole("region"));
+  CURRENT.forEach(({ name }) =>
+    expect(shown().getByText(name)).toBeInTheDocument()
+  );
+  ARCHIVED.forEach(({ name }) => expect(shown().queryByText(name)).toBeNull());
+
+  fireEvent.click(shown().getByText("Archive"));
+  await waitFor(() => expect(page()).toBe("Archive"));
+  expect(shown().getByText("Archive, 2021 to 2022")).toBeInTheDocument();
+  ARCHIVED.forEach(({ name }) =>
+    expect(shown().getByText(name)).toBeInTheDocument()
+  );
+  await waitFor(() =>
+    expect(window.location.pathname).toBe("/projects/archive")
+  );
+});
+
+test("pointing at the Archive says what is in it", () => {
+  open("/projects");
+  const shown = within(screen.getByRole("region"));
+  fireEvent.focus(shown.getByText("Archive"));
+  expect(
+    shown.getByText("Nine older projects, from 2021 and 2022")
+  ).toBeInTheDocument();
+});
+
+test("the home page features new projects", () => {
+  open("/");
+  const shown = within(screen.getByRole("region"));
+  PROJECTS.filter((project) => project.featured).forEach((project) => {
+    expect(project.archived).toBeFalsy();
+    expect(shown.getByText(project.name)).toBeInTheDocument();
   });
 });
 
@@ -69,7 +118,7 @@ test.each(PROJECTS.filter((project) => project.href))(
 );
 
 test("going through a window changes the address, and Back comes out again", async () => {
-  open("/projects");
+  open("/projects/archive");
   fireEvent.click(screen.getByText("Recipe App"));
   await waitFor(() => expect(page()).toBe("Recipe App"));
   await waitFor(() =>
@@ -77,8 +126,8 @@ test("going through a window changes the address, and Back comes out again", asy
   );
 
   act(() => window.history.back());
-  await waitFor(() => expect(page()).toBe("Projects"));
-  expect(window.location.pathname).toBe("/projects");
+  await waitFor(() => expect(page()).toBe("Archive"));
+  expect(window.location.pathname).toBe("/projects/archive");
 });
 
 test("a live app opens inside its page, until you close it", async () => {
@@ -91,7 +140,7 @@ test("a live app opens inside its page, until you close it", async () => {
   );
 
   fireEvent.keyDown(window, { key: "Escape" });
-  await waitFor(() => expect(page()).toBe("Projects"));
+  await waitFor(() => expect(page()).toBe("Archive"));
   fireEvent.click(screen.getByText("Calculator App"));
   await waitFor(() => expect(page()).toBe("Calculator App"));
   expect(screen.getByTitle("Calculator App")).toBeInTheDocument();
@@ -116,7 +165,7 @@ test("the picture you picked is still there when you come back", async () => {
   expect(screen.getByLabelText(shows)).toBeInTheDocument();
 
   fireEvent.keyDown(window, { key: "Escape" });
-  await waitFor(() => expect(page()).toBe("Projects"));
+  await waitFor(() => expect(page()).toBe("Archive"));
   fireEvent.click(screen.getByText("Mad Wizard"));
   await waitFor(() => expect(page()).toBe("Mad Wizard"));
   expect(screen.getByLabelText(shows)).toBeInTheDocument();
@@ -139,7 +188,7 @@ test("a task you add in the Tracker App is still there when you come back", asyn
   expect(screen.queryByRole("dialog")).toBeNull();
 
   fireEvent.keyDown(window, { key: "Escape" });
-  await waitFor(() => expect(page()).toBe("Projects"));
+  await waitFor(() => expect(page()).toBe("Archive"));
   fireEvent.click(screen.getByText("Tracker App"));
   await waitFor(() => expect(page()).toBe("Tracker App"));
   expect(screen.getByText("Water the plants")).toBeInTheDocument();
@@ -187,14 +236,13 @@ describe("on a phone", () => {
     window.innerHeight = innerHeight;
   });
 
-  test("a project also has the next one at its end, and the last one home", () => {
-    PROJECTS.forEach((project, index) => {
+  test("a project also has the next page at its end", () => {
+    PROJECTS.forEach((project) => {
       const { unmount } = open(`/projects/${project.id}`);
-      const next = PROJECTS[index + 1];
-      const name = `Next, ${next ? next.name : "Home"}`;
+      const next = nameAfter(project);
       // The other one is beside the name of the project.
-      const windows = screen.getAllByRole("link", { name });
-      expect(windows).toHaveLength(next ? 2 : 1);
+      const windows = screen.getAllByRole("link", { name: `Next, ${next}` });
+      expect(windows).toHaveLength(next === "Home" ? 1 : 2);
       unmount();
     });
   });
@@ -206,7 +254,7 @@ describe("on a phone", () => {
     expect(page()).toBe("Recipe App");
 
     fireEvent.keyDown(document.body, { key: "Escape" });
-    await waitFor(() => expect(page()).toBe("Projects"));
+    await waitFor(() => expect(page()).toBe("Archive"));
   });
 
   test("a window of the Tracker App opens over the screen, and is in use", () => {

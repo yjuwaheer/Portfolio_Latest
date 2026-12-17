@@ -1,4 +1,10 @@
-import { findProject, PROJECTS } from "../data/projects";
+import {
+  ARCHIVED,
+  CURRENT,
+  findProject,
+  Project,
+  PROJECTS,
+} from "../data/projects";
 
 /**
  * The pages you went through to get here, outermost first, such as
@@ -11,6 +17,7 @@ const ABOUT = ["about", "story1", "story2", "story3", "dad", "more"];
 const TITLES: Record<string, string> = {
   home: "Home",
   projects: "Projects",
+  archive: "Archive",
   about: "About",
   story1: "My brief story",
   story2: "My brief story, part two",
@@ -28,6 +35,7 @@ export const titleOf = (id: string): string => {
 const PATHS: Record<string, string> = {
   home: "/",
   projects: "/projects",
+  archive: "/projects/archive",
   about: "/about",
   story1: "/about/story",
   story2: "/about/story-2",
@@ -54,7 +62,21 @@ const wayTo = (id: string): Stack => {
   if (id === "home") return ["home"];
   const chapter = ABOUT.indexOf(id);
   if (chapter >= 0) return ["home", ...ABOUT.slice(0, chapter + 1)];
-  return id === "projects" ? ["home", id] : ["home", "projects", id];
+  if (id === "projects") return ["home", id];
+  return findProject(id)?.archived
+    ? ["home", "projects", "archive", id]
+    : ["home", "projects", id];
+};
+
+/**
+ * The page after a project: the next one in its list. The last new one leads to
+ * the archive, and the last one there home.
+ */
+export const pageAfter = ({ id, archived }: Project): string => {
+  const list = archived ? ARCHIVED : CURRENT;
+  const next = list[list.findIndex((project) => project.id === id) + 1];
+  if (next) return next.id;
+  return archived ? "home" : "archive";
 };
 
 /**

@@ -10,10 +10,12 @@ import Window from "../site/Window";
 import { useMemory } from "../../contexts/MemoryContext";
 import { useSite } from "../../contexts/SiteContext";
 // Data
-import { Project, projectAfter } from "../../data/projects";
+import { Project } from "../../data/projects";
 // Lib
 import { BETWEEN, Layout, PROJECT } from "../../lib/layout";
+import { pageAfter, titleOf } from "../../lib/routes";
 
+const BOX = "M3 4.5h18v5H3zM5 9.5V20h14V9.5M10 13.5h4";
 const CAP = "M1 9l11-5 11 5-11 5zM6 12v5q6 4 12 0v-5M22 10v6";
 
 const FREE = "minmax(0, 1fr)";
@@ -42,13 +44,25 @@ const gridOf = (
     : `"name name" auto "words show" ${FREE} / ${FREE} ${width}px`;
 };
 
+interface MarkProps {
+  icon: string;
+  children: string;
+}
+
+const Mark = ({ icon, children }: MarkProps) => (
+  <p className="flex items-center gap-[10px] font-bold">
+    <Icon path={icon} className="h-[24px] w-[24px]" />
+    {children}
+  </p>
+);
+
 const ProjectPage = ({ project }: { project: Project }) => {
   const { layout } = useSite();
   // The project whose app is open. Opening another one closes it.
   const [opened, setOpened] = useMemory("live app", "");
-  const { id, name, line, facts, href, action, live, screens } = project;
+  const { id, name, line, year, facts, href, action, live, screens } = project;
   const { wide } = layout;
-  const next = projectAfter(id);
+  const next = pageAfter(project);
   const copy = COPIES[id];
   const standing = wide && !!copy?.phone;
   const between = standing && !!copy?.between && layout.between(name);
@@ -96,8 +110,8 @@ const ProjectPage = ({ project }: { project: Project }) => {
         >
           {name}
           <Window
-            to={next ? next.id : "home"}
-            label={next ? `Next, ${next.name}` : "Home"}
+            to={next}
+            label={next === "home" ? "Home" : `Next, ${titleOf(next)}`}
             main
           />
         </h1>
@@ -116,13 +130,13 @@ const ProjectPage = ({ project }: { project: Project }) => {
           <p
             className={`max-w-[34em] leading-[1.35] [text-wrap:pretty] ${small}`}
           >
-            {facts}
+            Made in {year} {facts}
           </p>
-          {project.academic && (
-            <p className="flex items-center gap-[10px] font-bold">
-              <Icon path={CAP} className="h-[24px] w-[24px]" />
-              Academic project
-            </p>
+          {(project.archived || project.academic) && (
+            <div className="flex flex-wrap gap-x-[28px] gap-y-[4px]">
+              {project.archived && <Mark icon={BOX}>Archived project</Mark>}
+              {project.academic && <Mark icon={CAP}>Academic project</Mark>}
+            </div>
           )}
           {(href || links.length > 0) && (
             <div className="flex flex-wrap items-center gap-x-[20px] gap-y-[4px]">
@@ -173,7 +187,9 @@ const ProjectPage = ({ project }: { project: Project }) => {
             </p>
           )}
           {wide && !between && copy?.Aside && <copy.Aside />}
-          {wide && screens && <ScreenPicker project={project} />}
+          {wide && screens && screens.list.length > 1 && (
+            <ScreenPicker project={project} />
+          )}
         </div>
 
         {between && copy?.Aside && (
@@ -208,7 +224,7 @@ const ProjectPage = ({ project }: { project: Project }) => {
           <copy.Aside />
         </div>
       )}
-      {!wide && <Next to={next ? next.id : "home"} />}
+      {!wide && <Next to={next} />}
     </>
   );
 };

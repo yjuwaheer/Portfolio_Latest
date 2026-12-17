@@ -1,4 +1,4 @@
-import { findProject } from "./projects";
+import { ARCHIVED, findProject } from "./projects";
 
 // What a window shows before you go through it: a picture or an icon.
 export interface WindowLook {
@@ -11,6 +11,11 @@ export interface WindowLook {
 
 const STAR =
   "M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z";
+
+// A stripe in the colour of every project in the archive.
+const STRIPES = ARCHIVED.map(
+  ({ color }, index) => `${color} 0 ${((index + 1) * 100) / ARCHIVED.length}%`
+);
 
 // The colour and window of every page that is not a project. Projects carry their own.
 const PAGES: Record<string, WindowLook & { color: string }> = {
@@ -27,6 +32,10 @@ const PAGES: Record<string, WindowLook & { color: string }> = {
     icon: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 13.5v7M13.5 17h7",
     backdrop:
       "conic-gradient(#8CCAFF 25%, #FEC647 0 50%, #FEAACA 0 75%, #C0EA10 0)",
+  },
+  archive: {
+    color: "#DAD9E3",
+    backdrop: `linear-gradient(${STRIPES.join()})`,
   },
   about: {
     color: "#FFE14D",
