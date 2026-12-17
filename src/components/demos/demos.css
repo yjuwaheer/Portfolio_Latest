@@ -165,6 +165,13 @@
   aspect-ratio: 460 / 993;
 }
 
+.thumbnails-lined img {
+  aspect-ratio: var(--shape);
+  border: 3px solid theme("colors.ink");
+  border-radius: 12px;
+  background: #ffffff;
+}
+
 @container (max-height: 150px) {
   .thumbnails > div {
     display: none;
@@ -200,6 +207,12 @@
   gap: 18px 14px;
 }
 
+/* So that the fourth is not alone. */
+.thumbnails-below > .four {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px 10px;
+}
+
 .thumbnails-below button {
   font-size: 15px;
   font-weight: 700;
@@ -215,6 +228,10 @@
 .thumbnails-below img {
   width: 100%;
   margin-bottom: 6px;
+}
+
+.thumbnails-below.thumbnails-lined img {
+  border-radius: 10px;
 }
 
 .glyph {

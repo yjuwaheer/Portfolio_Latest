@@ -1,14 +1,17 @@
 import React from "react";
 // Components
+import Thumbnails from "./Thumbnails";
 import Icon from "../site/Icon";
 // Context
 import { useRecord } from "../../contexts/MemoryContext";
+import { useSite } from "../../contexts/SiteContext";
 // Data
 import { Project, Screen } from "../../data/projects";
 // Lib
 import { prefersLessMotion } from "../../lib/motion";
 // Styles
 import "./demos.css";
+import "./phones.css";
 
 const PAUSE = "M6.5 5h4v14h-4zM13.5 5h4v14h-4z";
 const PLAY = "M8 4.5v15l12-7.5z";
@@ -91,15 +94,23 @@ export const ScreenPicture = ({ project }: { project: Project }) => {
   );
 };
 
+interface PickerProps {
+  project: Project;
+  // All in one row, where there is little room.
+  small?: boolean;
+}
+
 // Picks the picture, and stops it if it moves.
-export const ScreenPicker = ({ project }: { project: Project }) => {
+export const ScreenPicker = ({ project, small }: PickerProps) => {
   const { list, shown, isFilm, change } = useScreens(project);
 
   return (
     <div
       role="group"
       aria-label="Screens"
-      className="mt-auto flex flex-wrap gap-[8px]"
+      className={`mt-auto flex ${
+        small ? "pills-small" : "flex-wrap gap-[8px]"
+      }`}
     >
       {list.map(({ name }, index) => (
         <button
@@ -119,6 +130,45 @@ export const ScreenPicker = ({ project }: { project: Project }) => {
         />
       )}
     </div>
+  );
+};
+
+// The screen of a phone app that is picked below. On a wide screen it is in a phone.
+export const PhoneScreen = ({ project }: { project: Project }) => {
+  const { wide } = useSite().layout;
+  const { list, shown } = useScreens(project);
+  const screen = list[shown];
+  if (!wide)
+    return (
+      <Picture project={project} screen={screen} className="picture-phone" />
+    );
+
+  return (
+    <div className="phone-shell">
+      <div
+        role="img"
+        aria-label={screen.shows}
+        className="phone-glass"
+        style={{
+          backgroundImage: `url(${screen.image})`,
+          backgroundSize: "100% 100%",
+        }}
+      />
+    </div>
+  );
+};
+
+// Picks the screen of a phone app.
+export const PhoneScreenPicker = ({ project }: { project: Project }) => {
+  const { list, shown, change } = useScreens(project);
+
+  return (
+    <Thumbnails
+      screens={list.map(({ name, image }) => [name, image])}
+      shown={shown}
+      onPick={(index) => change({ shown: index })}
+      shape={project.screens?.shape}
+    />
   );
 };
 

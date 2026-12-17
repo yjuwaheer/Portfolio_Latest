@@ -6,15 +6,13 @@ import { useSite } from "../../contexts/SiteContext";
 // Data
 import { GlyphName } from "../../data/glyphs";
 // Lib
+import { BORDER, SHELL } from "../../lib/layout";
 import useAppFonts from "../../lib/useAppFonts";
 // Styles
 import "./demos.css";
 import "./phones.css";
 
 const SIGNS = "M8 14L0 4.5Q8-2 16 4.5zM19 14L31 2v12zM37 3h2V1h4v2h2v12h-8z";
-
-// The frame around the screen, on both sides together.
-const SHELL = { wide: 22, phone: 8 };
 
 export interface Tab {
   name: string;
@@ -57,7 +55,7 @@ const Phone = ({
 }: Props) => {
   const { wide, phone } = useSite().layout;
   useAppFonts();
-  const scale = (phone - (wide ? SHELL.wide : SHELL.phone)) / width;
+  const scale = (phone - (wide ? SHELL : BORDER)) / width;
 
   return (
     <div className={wide ? "phone-shell" : "app-frame app-frame-phone"}>

@@ -9,12 +9,23 @@ interface Props {
   screens: [string, string][];
   shown: number;
   onPick: (index: number) => void;
+  // For pictures without a phone around them: their width over their height.
+  shape?: number;
 }
 
-// My screenshots of an app. Pressing one opens that screen in the copy of it.
-const Thumbnails = ({ screens, shown, onPick }: Props) => (
-  <div className={useSite().layout.wide ? "thumbnails" : "thumbnails-below"}>
-    <div role="group" aria-label="Screens">
+// Screenshots of an app. Pressing one opens that screen beside them.
+const Thumbnails = ({ screens, shown, onPick, shape }: Props) => (
+  <div
+    className={`${
+      useSite().layout.wide ? "thumbnails" : "thumbnails-below"
+    } ${shape ? "thumbnails-lined" : ""}`}
+    style={{ "--shape": shape } as React.CSSProperties}
+  >
+    <div
+      role="group"
+      aria-label="Screens"
+      className={screens.length === 4 ? "four" : undefined}
+    >
       {screens.map(([name, image], index) => (
         <button
           key={name}

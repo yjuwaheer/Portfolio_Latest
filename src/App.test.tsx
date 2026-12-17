@@ -10,6 +10,7 @@ import {
 import App from "./App";
 // Data
 import { ARCHIVED, CURRENT, Project, PROJECTS } from "./data/projects";
+import type { System } from "./data/systems";
 
 beforeEach(() => {
   window.ResizeObserver = class {
@@ -213,6 +214,126 @@ test("shares you buy in the Trading App end up in its portfolio", () => {
   fireEvent.click(screen.getByText("Buy"));
   fireEvent.click(screen.getByText("PORTFOLIO"));
   expect(screen.getByRole("row", { name: /^TSLA 2 / })).toBeInTheDocument();
+});
+
+describe("the downloads", () => {
+  const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)";
+  const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X)";
+  const ANDROID = "Mozilla/5.0 (Linux; Android 10; K)";
+
+  const visitFrom = (userAgent: string, touch = 0) => {
+    jest.spyOn(navigator, "userAgent", "get").mockReturnValue(userAgent);
+    Object.defineProperty(navigator, "maxTouchPoints", {
+      value: touch,
+      configurable: true,
+    });
+  };
+  const fileOf = (id: string, system: System) =>
+    PROJECTS.find((project) => project.id === id)?.downloads?.files[system]
+      ?.href;
+
+  beforeEach(() => {
+    // jsdom cannot follow a link to another site.
+    jest.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  test("a desk app is offered for your own system, and then the others", () => {
+    visitFrom(MAC);
+    open("/projects/murmur");
+    expect(screen.getByText("Download for Mac")).toHaveAttribute(
+      "href",
+      fileOf("murmur", "mac")
+    );
+    expect(screen.queryByText("Your download has started")).toBeNull();
+
+    fireEvent.click(screen.getByText("Windows"));
+    expect(screen.getByText("Download for Windows")).toHaveAttribute(
+      "href",
+      fileOf("murmur", "windows")
+    );
+    expect(screen.getByText("Your download has started")).toBeInTheDocument();
+    expect(
+      screen.getByText("Press More info, then Run anyway.")
+    ).toBeInTheDocument();
+  });
+
+  test("how to open it is still there when you come back", async () => {
+    visitFrom(MAC);
+    open("/projects/murmur");
+    fireEvent.click(screen.getByText("Download for Mac"));
+    expect(screen.getByText("Press Open Anyway.")).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => expect(page()).toBe("Projects"));
+    fireEvent.click(screen.getByText("Murmur"));
+    await waitFor(() => expect(page()).toBe("Murmur"));
+    expect(screen.getByText("Press Open Anyway.")).toBeInTheDocument();
+  });
+
+  test("a phone app has a code to scan on a computer", () => {
+    visitFrom(MAC);
+    open("/projects/inner-weather");
+    expect(screen.getByAltText(/^A code to scan/)).toHaveAttribute(
+      "src",
+      "/images/scans/inner-weather.svg"
+    );
+    expect(screen.queryByText("Download for Android")).toBeNull();
+    fireEvent.click(screen.getByText("Download the file here instead"));
+    expect(screen.getByText("Then, on your phone:")).toBeInTheDocument();
+  });
+
+  test("a phone app is a press away on Android", () => {
+    visitFrom(ANDROID, 5);
+    open("/projects/network-map");
+    expect(screen.queryByAltText(/^A code to scan/)).toBeNull();
+    expect(screen.getByText("Download for Android")).toHaveAttribute(
+      "href",
+      fileOf("network-map", "android")
+    );
+  });
+
+  test.each([
+    ["iPhone", IPHONE],
+    ["iPad", MAC],
+  ])("an %s is told that it cannot install one", (device, userAgent) => {
+    visitFrom(userAgent, 5);
+    open("/projects/inner-weather");
+    expect(
+      screen.getByText(
+        `Inner Weather is an Android app, so it can't be installed on an ${device}.`
+      )
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/^Download/)).toBeNull();
+  });
+
+  test("a desk app sends you to your computer", () => {
+    visitFrom(IPHONE, 5);
+    open("/projects/murmur");
+    expect(
+      screen.getByText(
+        "Murmur runs on Mac, Windows and Linux. Open this page on your computer to download it."
+      )
+    ).toBeInTheDocument();
+    const share = jest.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "share", {
+      value: share,
+      configurable: true,
+    });
+    fireEvent.click(screen.getByText("Share this page"));
+    expect(share).toHaveBeenCalledWith({
+      title: "Murmur",
+      url: "http://localhost/projects/murmur",
+    });
+  });
+});
+
+test("every phone app has a code to scan", () => {
+  const without = PROJECTS.filter(
+    ({ downloads }) => downloads?.files.android && !downloads.scan
+  );
+  expect(without).toEqual([]);
 });
 
 describe("on a phone", () => {

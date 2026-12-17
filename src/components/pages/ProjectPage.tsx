@@ -2,7 +2,14 @@ import React from "react";
 // Components
 import { COPIES } from "../demos";
 import LiveApp from "../demos/LiveApp";
-import { AllScreens, ScreenPicker, ScreenPicture } from "../demos/Screens";
+import {
+  AllScreens,
+  PhoneScreen,
+  PhoneScreenPicker,
+  ScreenPicker,
+  ScreenPicture,
+} from "../demos/Screens";
+import Downloads, { useDownloaded } from "./Downloads";
 import Icon from "../site/Icon";
 import Next from "../site/Next";
 import Window from "../site/Window";
@@ -23,9 +30,16 @@ const FREE = "minmax(0, 1fr)";
 // The words beside screenshots are as wide as the name of the project.
 const NAME = `minmax(${BETWEEN.words}px, min-content)`;
 
+// The least height under the name of an app, for what goes with its downloads.
+const ROOM = {
+  desk: { line: 400, reason: 450, facts: 450, large: 640 },
+  // The words beside a phone have more of the width.
+  phone: { line: 360, reason: 400, facts: 0, large: 0 },
+};
+
 interface Kind {
-  // A phone, with or without screenshots on its left.
-  standing: boolean;
+  // How wide the phone is, if it is one. It can have screenshots on its left.
+  standing: number;
   between: boolean;
   // How wide the project is, if it is anything else.
   width: number;
@@ -33,14 +47,14 @@ interface Kind {
 
 // Where the name, the words and the project itself go.
 const gridOf = (
-  { wide, phone }: Layout,
+  { wide }: Layout,
   { standing, between, width }: Kind
 ) => {
   if (!wide) return `"name" "words" "show" / ${FREE}`;
   if (between)
-    return `"name aside show" auto "words aside show" ${FREE} / ${NAME} ${FREE} ${phone}px`;
+    return `"name aside show" auto "words aside show" ${FREE} / ${NAME} ${FREE} ${standing}px`;
   return standing
-    ? `"name show" auto "words show" ${FREE} / ${FREE} ${phone}px`
+    ? `"name show" auto "words show" ${FREE} / ${FREE} ${standing}px`
     : `"name name" auto "words show" ${FREE} / ${FREE} ${width}px`;
 };
 
@@ -60,17 +74,29 @@ const ProjectPage = ({ project }: { project: Project }) => {
   const { layout } = useSite();
   // The project whose app is open. Opening another one closes it.
   const [opened, setOpened] = useMemory("live app", "");
+  const [downloaded] = useDownloaded(project);
   const { id, name, line, year, facts, href, action, live, screens } = project;
   const { wide } = layout;
   const next = pageAfter(project);
   const copy = COPIES[id];
-  const standing = wide && !!copy?.phone;
-  const between = standing && !!copy?.between && layout.between(name);
+  const phonePictures = screens?.phone ? screens : undefined;
+  const standing = !wide
+    ? 0
+    : phonePictures
+      ? layout.phoneAround(phonePictures.shape)
+      : copy?.phone
+        ? layout.phone
+        : 0;
+  const between = !!standing && !!copy?.between && layout.between(name);
   const alone = wide && !(copy || live || screens);
-  const { width, line: lineSize } = layout.place(name, screens?.shape);
+  const place = layout.place(name, screens?.shape);
+  const room = wide && project.downloads ? place.height : Infinity;
+  const least = standing ? ROOM.phone : ROOM.desk;
   // With nothing beside them, the words take the room.
-  const size = standing || alone ? layout.summary : lineSize;
-  const large = wide && !!size;
+  const size = standing || alone ? layout.summary : place.line;
+  const large = wide && !!size && room > least.large;
+  // How to open a download takes the place of the facts.
+  const told = wide && !!downloaded;
 
   // Where the app opens in the page, the button does that.
   const opens = wide && !!live;
@@ -94,7 +120,7 @@ const ProjectPage = ({ project }: { project: Project }) => {
           gridTemplate: gridOf(layout, {
             standing,
             between,
-            width: alone ? 0 : width,
+            width: alone ? 0 : place.width,
           }),
           gap: wide ? `${PROJECT.down}px ${PROJECT.across}px` : undefined,
         }}
@@ -104,7 +130,7 @@ const ProjectPage = ({ project }: { project: Project }) => {
           style={{
             fontSize: layout.project(
               name,
-              standing ? layout.phone + PROJECT.across : 0
+              standing && standing + PROJECT.across
             ),
           }}
         >
@@ -117,21 +143,25 @@ const ProjectPage = ({ project }: { project: Project }) => {
         </h1>
 
         <div className="flex min-w-0 flex-col items-start gap-[10px] [grid-area:words] wide:gap-[16px]">
-          <p
-            className={`[text-wrap:pretty] ${
-              large
-                ? "display max-w-[15em] leading-none"
-                : "text-[17px] font-bold leading-[1.25] wide:text-[25px] wide:leading-[1.16] wide:tracking-[-0.005em]"
-            }`}
-            style={large ? { fontSize: size } : undefined}
-          >
-            {line}
-          </p>
-          <p
-            className={`max-w-[34em] leading-[1.35] [text-wrap:pretty] ${small}`}
-          >
-            Made in {year} {facts}
-          </p>
+          {!(told && room < least.line) && (
+            <p
+              className={`[text-wrap:pretty] ${
+                large
+                  ? "display max-w-[15em] leading-none"
+                  : "text-[17px] font-bold leading-[1.25] wide:text-[25px] wide:leading-[1.16] wide:tracking-[-0.005em]"
+              }`}
+              style={large ? { fontSize: size } : undefined}
+            >
+              {line}
+            </p>
+          )}
+          {!told && room > least.facts && (
+            <p
+              className={`max-w-[34em] leading-[1.35] [text-wrap:pretty] ${small}`}
+            >
+              Made in {year} {facts}
+            </p>
+          )}
           {(project.archived || project.academic) && (
             <div className="flex flex-wrap gap-x-[28px] gap-y-[4px]">
               {project.archived && <Mark icon={BOX}>Archived project</Mark>}
@@ -178,6 +208,7 @@ const ProjectPage = ({ project }: { project: Project }) => {
               )}
             </div>
           )}
+          <Downloads project={project} brief={room <= least.reason} />
           {note && (
             <p
               role="status"
@@ -187,8 +218,9 @@ const ProjectPage = ({ project }: { project: Project }) => {
             </p>
           )}
           {wide && !between && copy?.Aside && <copy.Aside />}
-          {wide && screens && screens.list.length > 1 && (
-            <ScreenPicker project={project} />
+          {wide && phonePictures && <PhoneScreenPicker project={project} />}
+          {wide && !phonePictures && screens && screens.list.length > 1 && (
+            <ScreenPicker project={project} small={room < least.facts} />
           )}
         </div>
 
@@ -208,7 +240,9 @@ const ProjectPage = ({ project }: { project: Project }) => {
             />
           )}
           {screens &&
-            (wide ? (
+            (phonePictures ? (
+              <PhoneScreen project={project} />
+            ) : wide ? (
               <ScreenPicture project={project} />
             ) : (
               <AllScreens project={project} />
@@ -216,12 +250,13 @@ const ProjectPage = ({ project }: { project: Project }) => {
         </div>
       </div>
 
-      {!wide && copy?.Aside && (
+      {!wide && (copy?.Aside || phonePictures) && (
         <div className="mt-[30px]">
           <p className="mb-[10px] text-[17px] font-bold">
-            The screens of the real app
+            {phonePictures ? "Its screens" : "The screens of the real app"}
           </p>
-          <copy.Aside />
+          {copy?.Aside && <copy.Aside />}
+          {phonePictures && <PhoneScreenPicker project={project} />}
         </div>
       )}
       {!wide && <Next to={next} />}

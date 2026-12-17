@@ -50,6 +50,8 @@ export interface Layout {
   // How wide a phone is, with its frame. On a wide screen it stands at the full
   // height of a page.
   phone: number;
+  // The same for a phone around a picture of its screen, on a wide screen.
+  phoneAround: (shape: number) => number;
   // Whether screenshots fit between the words about a project and its phone.
   between: (name: string) => boolean;
   // The line about a project, where it has room to be large.
@@ -85,6 +87,8 @@ export const PROJECT = { words: 300, across: 56, down: 26 };
 export const DESK = 1.7805;
 // The line around an app, on both sides together.
 export const BORDER = 8;
+// The phone around the screen of an app, on both sides together.
+export const SHELL = 22;
 // The least room for the words about a project to be in large type.
 const LARGE = { width: 380, height: 400 };
 // The least width of the words beside screenshots, and that of the screenshots
@@ -210,6 +214,7 @@ export function getLayout(
       return { width: width - BORDER, height: height - BORDER };
     },
     phone,
+    phoneAround: (shape) => Math.round((h - SHELL) * shape + SHELL),
     between: (name) => {
       const size = project(name, phone + PROJECT.across);
       const words = Math.max(

@@ -1,3 +1,5 @@
+import { DOWNLOADS } from "./site";
+import type { System } from "./systems";
 import type { WindowLook } from "./windows";
 
 // A picture to flip to, with what it shows.
@@ -19,6 +21,15 @@ interface LiveApp {
   // For an app that sleeps when nobody uses it: a picture on its own site, which
   // only loads once the app is awake.
   wakeSign?: string;
+}
+
+// An app that people download from its page.
+interface Downloads {
+  version: string;
+  // The page offers the visitor's own system, or else the first one here.
+  files: Partial<Record<System, { href: string; size?: string; needs: string }>>;
+  // For a phone app: the address of its page as a code to scan from a computer.
+  scan?: string;
 }
 
 export interface Project {
@@ -48,7 +59,13 @@ export interface Project {
    * A project in src/components/demos/index.ts shows its own copy instead.
    */
   live?: LiveApp;
-  screens?: { shape: number; list: Screen[] };
+  screens?: {
+    shape: number;
+    list: Screen[];
+    // Of a phone app, without its phone.
+    phone?: boolean;
+  };
+  downloads?: Downloads;
   academic?: boolean;
   // An older project: it moves from the Projects page to the Archive.
   archived?: boolean;
@@ -60,6 +77,14 @@ export interface Project {
 const phone = (image: string): WindowLook => ({
   picture: { image, size: "104% auto", position: "50% 24%" },
 });
+
+// The screens of an app, as [name, what it shows]. The images are named after both.
+const screensOf = (id: string, screens: [string, string][]): Screen[] =>
+  screens.map(([name, shows]) => ({
+    name,
+    image: `/images/apps/${id}-${name.toLowerCase().replace(" ", "-")}.webp`,
+    shows,
+  }));
 
 // One picture of a site, taken in a window of 1424 by 800.
 const site = (image: string, shows: string) => ({
@@ -136,6 +161,113 @@ export const PROJECTS: Project[] = [
     look: { icon: "M3 11.5l9-8 9 8M5.5 9.5V20.5h13V9.5M10 20.5v-6h4v6" },
     screens: site("/images/apps/estateflow.webp", "The EstateFlow site"),
     featured: true,
+  },
+  {
+    id: "inner-weather",
+    name: "Inner Weather",
+    line: "A playful mental health app",
+    year: 2026,
+    facts:
+      "with React Native and Expo. There is no account, and nothing you write leaves the phone.",
+    color: "#FFA48C",
+    look: {
+      icon: "M9 3.5V5M3.5 9H2M5.1 5.1l1 1M12.9 5.1l-1 1M5.6 12.2A3.6 3.6 0 0 1 12.4 8M9.5 20h8a3.2 3.2 0 0 0 .4-6.38A4.6 4.6 0 0 0 9 14.4 2.8 2.8 0 0 0 9.5 20z",
+    },
+    screens: {
+      shape: 0.4628,
+      phone: true,
+      list: screensOf("inner-weather", [
+        ["Today", "Today's forecast, and quick fixes for a bad moment"],
+        ["Weather", "A calendar with the mood of each day as weather"],
+        ["Sounds", "A sound booth, with rain and a campfire playing"],
+        ["Breathe", "A breathing exercise"],
+        ["Wind down", "Three small steps before bed"],
+      ]),
+    },
+    downloads: {
+      version: "1.0.0",
+      files: {
+        android: {
+          href: `${DOWNLOADS}/inner-weather-1.0.0/Inner-Weather-1.0.0.apk`,
+          needs: "Android 7 or later",
+        },
+      },
+      scan: "/images/scans/inner-weather.svg",
+    },
+  },
+  {
+    id: "network-map",
+    name: "Network Map",
+    line: "A map of your home Wi-Fi",
+    year: 2026,
+    facts:
+      "with Kotlin and Jetpack Compose. It finds every device on your Wi-Fi, and tells you when a new one joins. The home in these pictures is made up.",
+    color: "#A5DBFF",
+    look: {
+      icon: "M12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 6.2a5.8 5.8 0 1 0 0 11.6 5.8 5.8 0 0 0 0-11.6zM12 2a10 10 0 1 0 10 10M19.1 3.9a1 1 0 1 0 0 2 1 1 0 0 0 0-2z",
+    },
+    screens: {
+      shape: 0.4482,
+      phone: true,
+      list: screensOf("network-map", [
+        ["Map", "The devices of a home, in rings around the router"],
+        ["Devices", "A list of the devices"],
+        ["Activity", "What joined and left the network"],
+        ["Tools", "Tools to test the network"],
+      ]),
+    },
+    downloads: {
+      version: "0.1.0",
+      files: {
+        android: {
+          href: `${DOWNLOADS}/network-map-0.1.0/Network-Map-0.1.0.apk`,
+          needs: "Android 10 or later",
+        },
+      },
+      scan: "/images/scans/network-map.svg",
+    },
+  },
+  {
+    id: "murmur",
+    name: "Murmur",
+    line: "Record speech and get a transcript, entirely on your own computer",
+    year: 2026,
+    facts:
+      "with Tauri, Rust and React. Nothing you record leaves the computer. The recordings in these pictures are samples.",
+    color: "#5CD9CE",
+    look: {
+      picture: {
+        image: "/images/apps/murmur-mo.webp",
+        size: "128% auto",
+        position: "52% 48%",
+      },
+    },
+    screens: {
+      shape: 1.6,
+      list: screensOf("murmur", [
+        ["Recording", "A recording in progress, with its words below the wave"],
+        ["Transcript", "A recording with its summary and transcript"],
+        ["Tasks", "The tasks that came out of the recordings"],
+      ]),
+    },
+    downloads: {
+      version: "0.1.0",
+      files: {
+        mac: {
+          href: `${DOWNLOADS}/murmur-0.1.0/Murmur_0.1.0_arm64.dmg`,
+          size: "18 MB",
+          needs: "macOS 11 or later and an Apple chip",
+        },
+        windows: {
+          href: `${DOWNLOADS}/murmur-0.1.0/Murmur_0.1.0_x64-setup.exe`,
+          needs: "Windows 10 or later",
+        },
+        linux: {
+          href: `${DOWNLOADS}/murmur-0.1.0/Murmur_0.1.0_amd64.AppImage`,
+          needs: "a 64-bit computer",
+        },
+      },
+    },
   },
   {
     id: "tracker",
