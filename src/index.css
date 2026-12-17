@@ -228,7 +228,7 @@
     @apply min-h-[40px] px-[12px] text-[16px];
   }
 
-  .laptop:focus-visible {
+  .laptop > button:focus-visible {
     outline-offset: -22px;
     border-radius: 30px;
   }

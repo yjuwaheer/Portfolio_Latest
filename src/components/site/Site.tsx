@@ -784,6 +784,8 @@ class Site extends React.Component<Props, State> {
 
   private keydown = (event: KeyboardEvent) => {
     if (event.metaKey || event.altKey || event.ctrlKey) return;
+    // Somebody is using the laptop.
+    if (this.root.current?.closest("[inert]")) return;
     const typing = (event.target as Element).closest?.(TYPING);
     if (typing && event.key !== "Escape") return;
     const at = Math.round(this.depth);

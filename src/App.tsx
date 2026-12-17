@@ -7,17 +7,22 @@ import {
   useNavigationType,
 } from "react-router-dom";
 // Components
+import Room from "./components/laptop/Room";
 import Site from "./components/site/Site";
 // Context
 import { MemoryProvider } from "./contexts/MemoryContext";
 
-const RoutedSite = () => (
-  <Site
-    location={useLocation()}
-    arrival={useNavigationType()}
-    navigate={useNavigate()}
-  />
-);
+const RoutedSite = () => {
+  const location = useLocation();
+  const arrival = useNavigationType();
+  const navigate = useNavigate();
+
+  return (
+    <Room location={location} navigate={navigate}>
+      <Site location={location} arrival={arrival} navigate={navigate} />
+    </Room>
+  );
+};
 
 function App() {
   return (

@@ -1,0 +1,130 @@
+/* ---- The page, and the laptop that comes closer when you use it ---- */
+
+.room {
+  position: relative;
+  overflow: hidden;
+  /* Nothing on the laptop can scroll it out of place. */
+  overflow: clip;
+  background: #ffffff;
+}
+
+.room-page {
+  transform-origin: 0 0;
+}
+
+.room-page[data-away] {
+  pointer-events: none;
+}
+
+.room-page[data-away] .laptop {
+  visibility: hidden;
+}
+
+.room-page[data-away] .site > header,
+.room-page[data-away] .site > footer {
+  opacity: 0;
+}
+
+.room-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  overflow: clip;
+  color: #17151f;
+  font-family: "Bricolage Grotesque", "Arial Narrow", sans-serif;
+  font-size: 17px;
+  font-stretch: 88%;
+  line-height: 1.4;
+}
+
+.room-laptop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.room-picture {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.room-key {
+  position: absolute;
+  overflow: hidden;
+  background: #17151f;
+}
+
+.room-key > span {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  transition: transform 0.09s;
+}
+
+.room-key[data-down] > span,
+.room-key:active > span {
+  transform: translateY(14%);
+  transition-duration: 0.03s;
+}
+
+/* Also around the small one on the home page */
+.laptop-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: #17151f;
+  outline: none;
+  overflow: hidden;
+  overflow: clip;
+  transform-origin: 0 0;
+}
+
+/* Nothing but the wallpaper shows on the way to a phone's screen. */
+.room-stage[data-phone][data-flying] .os-desktop {
+  opacity: 0;
+}
+
+.room-stage[data-flying] .os-unlock {
+  visibility: hidden;
+}
+
+/* On a phone the screen is the whole page. */
+.room-stage[data-phone]:not([data-flying]) {
+  background: #17151f;
+}
+
+.room-stage[data-phone]:not([data-flying]) .room-keyboard,
+.room-stage[data-phone]:not([data-flying]) .room-picture {
+  display: none;
+}
+
+.room-back {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 14px 0 10px;
+  border: 2.5px solid #17151f;
+  border-radius: 22px;
+  background: #ffffff;
+  font-weight: 750;
+}
+
+.room-back:hover {
+  background: #17151f;
+  color: #ffffff;
+}
+
+.room-back:focus-visible {
+  outline: 3px solid #2d31fa;
+  outline-offset: 2px;
+  border-radius: 22px;
+}

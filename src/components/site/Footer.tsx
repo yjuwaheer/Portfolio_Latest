@@ -22,10 +22,10 @@ const Footer = ({ page, stack, at, onOut }: Props) => {
   const help = () => {
     // It says so itself.
     if (page === "lost") return "";
-    if (!wide) return stack.length > 1 ? "" : "Press a window to go inside.";
+    if (!wide) return stack.length > 1 ? "" : "Press a window, or the laptop.";
     return stack.length > 1
       ? "Scroll down to go deeper, up to come back out."
-      : "Point at a window to look inside, press it to go in.";
+      : "Point at a window to look inside, press it to go in. Press the laptop to use it.";
   };
 
   return (

@@ -426,3 +426,49 @@ describe("on a phone", () => {
     });
   });
 });
+
+describe("the laptop on the home page", () => {
+  const NAME = /^The laptop\. Press it to use it/;
+
+  test("opens, works, and is left again", async () => {
+    window.localStorage.clear();
+    open("/");
+    fireEvent.click(screen.getByRole("button", { name: NAME }));
+    const laptop = within(
+      await screen.findByRole("application", { name: "The laptop" })
+    );
+    // The page behind it is out of reach.
+    expect(screen.queryByRole("region", { name: "Home" })).toBeNull();
+
+    await waitFor(() =>
+      expect(laptop.getByRole("button", { name: "Notes" })).toBeVisible()
+    );
+    fireEvent.click(laptop.getByRole("button", { name: "Notes" }));
+    const note = await laptop.findByRole("textbox", { name: "Welcome.txt" });
+    expect((note as HTMLTextAreaElement).value).toMatch(/^Hello!/);
+    fireEvent.change(note, { target: { value: "I was here" } });
+    expect(laptop.getByRole("button", { name: "Notes, open" })).toBeVisible();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Back, leave the laptop" })
+    );
+    await waitFor(() => expect(page()).toBe("Home"));
+    expect(screen.queryByRole("application")).toBeNull();
+    expect(screen.getByRole("button", { name: NAME })).toHaveFocus();
+
+    // It is as you left it.
+    act(() => window.history.forward());
+    expect(
+      await screen.findByRole("textbox", { name: "Welcome.txt" })
+    ).toHaveValue("I was here");
+    act(() => window.history.back());
+    await waitFor(() => expect(page()).toBe("Home"));
+  });
+
+  test("turns around with the arrow keys", () => {
+    open("/");
+    const laptop = screen.getByRole("button", { name: NAME });
+    fireEvent.keyDown(laptop, { key: "ArrowRight" });
+    expect(screen.queryByRole("application")).toBeNull();
+  });
+});
