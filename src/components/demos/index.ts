@@ -8,23 +8,28 @@ import TradingApp from "./trading/TradingApp";
 // A copy of an app, for a project whose own app cannot open in a page.
 interface Copy {
   App: React.ComponentType;
-  // Under the words, on a wide screen.
+  // Its screenshots, to pick a screen from.
   Aside?: React.ComponentType;
+  // How many of those there are.
+  screenshots?: number;
   // A phone, which stands at the full height of the page.
   phone?: boolean;
-  // The Aside goes between the words and the phone, where there is room.
-  between?: boolean;
 }
 
 // By project.
 export const COPIES: Record<string, Copy | undefined> = {
   tracker: { App: TrackerApp },
-  recipe: { App: RecipeApp, Aside: RecipeThumbnails, phone: true },
+  recipe: {
+    App: RecipeApp,
+    Aside: RecipeThumbnails,
+    screenshots: 5,
+    phone: true,
+  },
   design: {
     App: DesignApp,
     Aside: DesignThumbnails,
+    screenshots: 2,
     phone: true,
-    between: true,
   },
   trading: { App: TradingApp },
 };

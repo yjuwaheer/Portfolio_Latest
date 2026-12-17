@@ -87,7 +87,14 @@ const ProjectPage = ({ project }: { project: Project }) => {
       : copy?.phone
         ? layout.phone
         : 0;
-  const between = !!standing && !!copy?.between && layout.between(name);
+  const thumbnails = phonePictures ? (
+    <PhoneScreenPicker project={project} />
+  ) : (
+    copy?.Aside && <copy.Aside />
+  );
+  const count = phonePictures?.list.length || copy?.screenshots || 0;
+  // They stand beside the phone where there is room, and under the words otherwise.
+  const between = !!thumbnails && layout.between(name, standing, count);
   const alone = wide && !(copy || live || screens);
   const place = layout.place(name, screens?.shape);
   const room = wide && project.downloads ? place.height : Infinity;
@@ -217,20 +224,22 @@ const ProjectPage = ({ project }: { project: Project }) => {
               {note}
             </p>
           )}
-          {wide && !between && copy?.Aside && <copy.Aside />}
-          {wide && phonePictures && <PhoneScreenPicker project={project} />}
+          {wide && !between && thumbnails}
           {wide && !phonePictures && screens && screens.list.length > 1 && (
             <ScreenPicker project={project} small={room < least.facts} />
           )}
         </div>
 
-        {between && copy?.Aside && (
+        {between && (
           <div className="thumbnails-between [grid-area:aside]">
-            <copy.Aside />
+            {thumbnails}
           </div>
         )}
 
-        <div className="mt-[10px] min-h-0 min-w-0 [grid-area:show] wide:mt-0">
+        <div
+          className="mt-[10px] min-h-0 min-w-0 [grid-area:show] wide:mt-0"
+          style={{ height: layout.phoneHeight(standing, phonePictures?.shape) }}
+        >
           {copy && <copy.App />}
           {live && (
             <LiveApp
@@ -250,13 +259,12 @@ const ProjectPage = ({ project }: { project: Project }) => {
         </div>
       </div>
 
-      {!wide && (copy?.Aside || phonePictures) && (
+      {!wide && thumbnails && (
         <div className="mt-[30px]">
           <p className="mb-[10px] text-[17px] font-bold">
             {phonePictures ? "Its screens" : "The screens of the real app"}
           </p>
-          {copy?.Aside && <copy.Aside />}
-          {phonePictures && <PhoneScreenPicker project={project} />}
+          {thumbnails}
         </div>
       )}
       {!wide && <Next to={next} />}

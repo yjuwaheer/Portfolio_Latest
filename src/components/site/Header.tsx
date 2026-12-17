@@ -2,6 +2,8 @@ import React from "react";
 // Components
 import Icon from "./Icon";
 import PageLink from "./PageLink";
+// Context
+import { useSite } from "../../contexts/SiteContext";
 // Data
 import { LINKS } from "../../data/site";
 // Lib
@@ -27,7 +29,10 @@ const CONTACTS = [
 
 // Stays in place on a wide screen. On a phone it is at the top of every page.
 const Header = ({ page }: { page: string }) => (
-  <header className="absolute inset-x-0 top-0 z-[90] flex flex-wrap items-center justify-between gap-x-[28px] px-[20px] py-[12px] wide:px-[44px] roomy:px-[60px]">
+  <header
+    className="absolute inset-x-0 top-0 z-[90] flex flex-wrap items-center justify-between gap-x-[28px] py-[12px]"
+    style={{ paddingInline: useSite().layout.side }}
+  >
     <PageLink to="home" className="text-link font-extrabold">
       Yudish Juwaheer
     </PageLink>

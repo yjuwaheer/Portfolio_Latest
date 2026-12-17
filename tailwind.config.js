@@ -21,7 +21,6 @@ module.exports = {
         short: { raw: "(max-height: 719px) and (max-width: 899px)" },
         // A phone on its side is wide too, but not high enough.
         wide: { raw: "(min-width: 900px) and (min-height: 520px)" },
-        roomy: { raw: "(min-width: 1100px) and (min-height: 520px)" },
       },
     },
   },

@@ -160,7 +160,11 @@
 }
 
 .thumbnails img {
-  height: min(100cqh - 32px, max(300px, (20cqw - 18px) / 0.4632));
+  height: min(
+    100cqh - 32px,
+    max(300px, (20cqw - 18px) / 0.4632),
+    ((100cqw + 22px) / var(--count) - 22px) / var(--shape, 0.4632)
+  );
   max-width: none;
   aspect-ratio: 460 / 993;
 }
@@ -178,7 +182,35 @@
   }
 }
 
-/* Two of them between the words and a phone, standing on the same line as it. */
+/* On an upright screen four or five are in two rows, so that they are larger. */
+.thumbnails > .four {
+  --columns: 2;
+}
+
+.thumbnails > .five {
+  --columns: 3;
+}
+
+@container (max-aspect-ratio: 1) {
+  .thumbnails > .four,
+  .thumbnails > .five {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), auto);
+    justify-content: start;
+    gap: 18px 24px;
+  }
+
+  /* A third of the width, so that they are as large in every project. */
+  .thumbnails .four img,
+  .thumbnails .five img {
+    height: min(
+      50cqh - 44px,
+      ((100cqw + 24px) / 3 - 24px) / var(--shape, 0.4632)
+    );
+  }
+}
+
+/* Between the words and a phone. Two of them stand on the same line as it. */
 .thumbnails-between {
   display: flex;
   min-width: 0;
@@ -198,6 +230,28 @@
 
 .thumbnails-between .thumbnails img {
   height: min(78cqh, (50cqw - 20px) / 0.4632);
+}
+
+/* Four or five are in two rows, which are as high as the phone together. */
+.thumbnails-between .thumbnails > .four,
+.thumbnails-between .thumbnails > .five {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), auto);
+  align-content: space-between;
+  gap: 0 24px;
+}
+
+.thumbnails-between .four img,
+.thumbnails-between .five img {
+  height: min(
+    50cqh - 44px,
+    ((100cqw + 24px) / var(--columns) - 24px) / var(--shape, 0.4632)
+  );
+}
+
+/* The last two of the five are next to the phone. */
+.thumbnails-between .five > :nth-child(4) {
+  grid-column: 2;
 }
 
 /* On a phone, three in a row below the phone app. */

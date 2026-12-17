@@ -31,6 +31,8 @@ export interface Layout {
   height: number;
   // Matches the "wide" breakpoint in tailwind.config.js.
   wide: boolean;
+  // The space on the left and right of every page, its header and its footer.
+  side: number;
   // Where a page's content starts and ends, clear of the header and footer.
   padding: string;
   // How wide that content can be.
@@ -48,12 +50,17 @@ export interface Layout {
   // The inside of the frame around an app in that place.
   frame: (name: string) => { width: number; height: number };
   // How wide a phone is, with its frame. On a wide screen it stands at the full
-  // height of a page.
+  // height of a page, unless that would take more than half of its width.
   phone: number;
   // The same for a phone around a picture of its screen, on a wide screen.
   phoneAround: (shape: number) => number;
-  // Whether screenshots fit between the words about a project and its phone.
-  between: (name: string) => boolean;
+  // How high a phone that takes half of the page is, so that it keeps its shape.
+  // The shape is that of a picture of its screen, if it has one. Undefined for a
+  // narrower phone, which is as high as the page.
+  phoneHeight: (standing: number, shape?: number) => number | undefined;
+  // Whether that many screenshots fit between the words about a project and its
+  // phone, which is "standing" pixels wide.
+  between: (name: string, standing: number, screenshots: number) => boolean;
   // The line about a project, where it has room to be large.
   summary: number;
   avatar: number;
@@ -66,6 +73,9 @@ export interface Layout {
 
 // The least height of a page. A lower screen scrolls.
 const LEAST_HEIGHT = 560;
+// The most width of a page, next to the height of the screen. Everything on it is
+// as large as that height allows, so a wider one would only be emptier.
+export const MOST_WIDTH = 2;
 
 // The height of the laptop's picture next to its width.
 const LAPTOP_RATIO = 0.917;
@@ -89,11 +99,19 @@ export const DESK = 1.7805;
 export const BORDER = 8;
 // The phone around the screen of an app, on both sides together.
 export const SHELL = 22;
+// The shape of a phone with its frame, for the copies of phone apps.
+const PHONE = 0.486;
 // The least room for the words about a project to be in large type.
 const LARGE = { width: 380, height: 400 };
 // The least width of the words beside screenshots, and that of the screenshots
-// next to the height of the page. Any narrower, and they look lost beside it.
-export const BETWEEN = { words: 380, screenshots: 0.6 };
+// next to the height of the page: two in one row, or a column of two rows. Any
+// narrower, and they look lost beside it. Two rows need that height as well.
+export const BETWEEN = {
+  words: 380,
+  row: 0.6,
+  column: 0.17,
+  height: 440,
+};
 
 /**
  * Stands the laptop in the corner of a w by h page, where it reaches up beside
@@ -144,7 +162,9 @@ export function getLayout(
   fitter: TextFitter
 ): Layout {
   const wide = width >= 900 && height >= 520;
-  const side = !wide ? 20 : width >= 1100 ? 60 : 44;
+  const page = wide ? Math.min(width, height * MOST_WIDTH) : width;
+  const side =
+    (!wide ? 20 : width >= 1100 ? 60 : 44) + Math.floor((width - page) / 2);
   const top = wide ? 78 : 112;
   // On a phone the footer comes after the content, instead of lying over it.
   const bottom = wide ? 68 : 0;
@@ -154,9 +174,10 @@ export function getLayout(
   const laptop = placeLaptop(wide, w, h, side, bottom, helloHeight);
   const largest = wide ? Math.min(200, h * 0.178) : Math.min(84, w * 0.2);
   const summary = wide ? Math.min(74, h * 0.11) : 17;
-  // It keeps the shape of a phone, as long as the page is wide enough for that.
+  // On an upright screen a phone leaves half of the page to the words.
+  const half = Math.floor((w - PROJECT.across) / 2);
   const phone = wide
-    ? Math.max(280, Math.min(Math.max(350, w * 0.28), h * 0.486))
+    ? Math.max(280, Math.min(h * PHONE, half))
     : Math.min(430, w);
 
   const unbroken = (name: string) => name.replace(/ /g, "~") + "●";
@@ -192,6 +213,7 @@ export function getLayout(
     width,
     height,
     wide,
+    side,
     padding: `${top}px ${side}px ${bottom}px`,
     across: w,
     hello: wide
@@ -214,19 +236,30 @@ export function getLayout(
       return { width: width - BORDER, height: height - BORDER };
     },
     phone,
-    phoneAround: (shape) => Math.round((h - SHELL) * shape + SHELL),
-    between: (name) => {
-      const size = project(name, phone + PROJECT.across);
+    phoneAround: (shape) =>
+      Math.round(Math.min((h - SHELL) * shape + SHELL, half)),
+    phoneHeight: (standing, shape) => {
+      if (standing < half) return undefined;
+      return Math.round(
+        shape ? (standing - SHELL) / shape + SHELL : standing / PHONE
+      );
+    },
+    between: (name, standing, screenshots) => {
+      const size = project(name, standing + PROJECT.across);
       const words = Math.max(
         BETWEEN.words,
         fitter.widthOf(unbroken(name), size)
       );
-      const left = w - phone - PROJECT.across * 2 - words;
-      return wide && left >= BETWEEN.screenshots * h;
+      const left = w - standing - PROJECT.across * 2 - words;
+      if (screenshots <= 2) return wide && left >= BETWEEN.row * h;
+      const columns = Math.ceil(screenshots / 2);
+      return (
+        wide && h >= BETWEEN.height && left >= columns * BETWEEN.column * h
+      );
     },
     summary,
     avatar: wide ? Math.min(230, h * 0.3) : Math.min(240, w * 0.56),
-    hi: wide ? Math.min(110, width * 0.08) : Math.min(84, w * 0.19),
+    hi: wide ? Math.min(110, page * 0.08) : Math.min(84, w * 0.19),
     passionate: wide
       ? fitter.fit(MEASURED.passionate, w * 0.985, h - 262, 0.93, 300)
       : Math.min(120, w * 0.222),

@@ -16,7 +16,7 @@ interface Props {
 
 // Stays in place on a wide screen. On a phone it is at the end of every page.
 const Footer = ({ page, stack, at, onOut }: Props) => {
-  const { wide } = useSite().layout;
+  const { wide, side } = useSite().layout;
   const crowded = stack.length > (wide ? 12 : 4);
 
   const help = () => {
@@ -28,7 +28,10 @@ const Footer = ({ page, stack, at, onOut }: Props) => {
   };
 
   return (
-    <footer className="mt-[28px] mb-[22px] flex min-h-[44px] flex-none items-center justify-between gap-[20px] wide:absolute wide:inset-x-0 wide:bottom-0 wide:z-[90] wide:my-0 wide:min-h-[62px] wide:px-[44px] wide:pt-[8px] wide:pb-[14px] roomy:px-[60px]">
+    <footer
+      className="mt-[28px] mb-[22px] flex min-h-[44px] flex-none items-center justify-between gap-[20px] wide:absolute wide:inset-x-0 wide:bottom-0 wide:z-[90] wide:my-0 wide:min-h-[62px] wide:pt-[8px] wide:pb-[14px]"
+      style={wide ? { paddingInline: side } : undefined}
+    >
       <div role="group" aria-label="Where you are" className="flex items-center">
         {stack.length > 1 &&
           stack.map((id, index) => {

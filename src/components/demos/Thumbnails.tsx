@@ -13,18 +13,23 @@ interface Props {
   shape?: number;
 }
 
+// With more than three of them, they can stand in two rows.
+const ROWS: Record<number, string> = { 4: "four", 5: "five" };
+
 // Screenshots of an app. Pressing one opens that screen beside them.
 const Thumbnails = ({ screens, shown, onPick, shape }: Props) => (
   <div
     className={`${
       useSite().layout.wide ? "thumbnails" : "thumbnails-below"
     } ${shape ? "thumbnails-lined" : ""}`}
-    style={{ "--shape": shape } as React.CSSProperties}
+    style={
+      { "--shape": shape, "--count": screens.length } as React.CSSProperties
+    }
   >
     <div
       role="group"
       aria-label="Screens"
-      className={screens.length === 4 ? "four" : undefined}
+      className={ROWS[screens.length]}
     >
       {screens.map(([name, image], index) => (
         <button
