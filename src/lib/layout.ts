@@ -68,7 +68,6 @@ export interface Layout {
   passionate: number;
   story: number;
   dad: number;
-  lost: number;
 }
 
 // The least height of a page. A lower screen scrolls.
@@ -269,6 +268,5 @@ export function getLayout(
       )
     ),
     dad: fitter.fit(MEASURED.dad, w * 0.985, h - 40, 0.99, 210),
-    lost: wide ? Math.min(330, h * 0.5) : width * 0.42,
   };
 }

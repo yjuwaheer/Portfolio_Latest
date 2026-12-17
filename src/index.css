@@ -133,6 +133,26 @@
     opacity: 1;
   }
 
+  /* One of the windows that fall on the 404 page. Its type is as large as it is. */
+  .ball {
+    @apply pointer-events-auto absolute top-0 left-0 cursor-grab select-none;
+    touch-action: none;
+    -webkit-touch-callout: none;
+  }
+
+  .ball:active {
+    @apply cursor-grabbing;
+  }
+
+  .ball .window {
+    @apply m-0 block h-[1em] w-[1em] cursor-[inherit];
+    box-shadow: 0 0 0 0.0726em theme("colors.ink");
+  }
+
+  .ball .window::before {
+    display: none;
+  }
+
   .flying .window {
     scale: 1;
     transition: none;

@@ -14,6 +14,8 @@ export interface ISiteContext {
   // Hold a window open to look inside, and let it close again.
   peek: (id: string) => void;
   unpeek: () => void;
+  // Close it at once.
+  shut: () => void;
 }
 
 export const SiteContext = React.createContext({} as ISiteContext);

@@ -131,6 +131,26 @@ test("going through a window changes the address, and Back comes out again", asy
   expect(window.location.pathname).toBe("/projects/archive");
 });
 
+test("a wrong address has a window to every page, and its words stay as they are", async () => {
+  open("/nothing-here");
+  const shown = within(screen.getByRole("region"));
+  expect(shown.getByRole("heading")).toHaveTextContent("404");
+  const pile = within(shown.getByRole("group"));
+  expect(pile.getAllByRole("link")).toHaveLength(PROJECTS.length + 9);
+
+  const recipe = pile.getByRole("link", { name: "Recipe App" });
+  fireEvent.focus(recipe);
+  // Looking inside: its page is on screen as well, within the window.
+  expect(screen.getAllByRole("region", { hidden: true })).toHaveLength(2);
+  expect(shown.getByText("Or press a window to go in.")).toBeInTheDocument();
+
+  fireEvent.click(recipe);
+  await waitFor(() => expect(page()).toBe("Recipe App"));
+  await waitFor(() =>
+    expect(window.location.pathname).toBe("/projects/recipe")
+  );
+});
+
 test("a live app opens inside its page, until you close it", async () => {
   open("/projects/calculator");
   expect(screen.queryByTitle("Calculator App")).toBeNull();

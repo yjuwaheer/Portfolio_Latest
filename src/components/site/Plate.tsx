@@ -21,7 +21,7 @@ import { colorOf, lookOf } from "../../data/windows";
 // Lib
 import { Stack, titleOf } from "../../lib/routes";
 
-const PAGES: Record<string, React.ComponentType> = {
+const PAGES: Record<string, React.ComponentType<{ active: boolean }>> = {
   home: Home,
   projects: Projects,
   archive: Archive,
@@ -31,13 +31,13 @@ const PAGES: Record<string, React.ComponentType> = {
   lost: Lost,
 };
 
-const Page = ({ id }: { id: string }) => {
+const Page = ({ id, active }: { id: string; active: boolean }) => {
   const project = findProject(id);
   if (project) return <ProjectPage project={project} />;
   const chapter = findChapter(id);
   if (chapter) return <Story chapter={chapter} />;
   const Named = PAGES[id];
-  return <Named />;
+  return <Named active={active} />;
 };
 
 interface Props {
@@ -86,8 +86,8 @@ const Plate = ({ id, index, radius, active, stack, onOut }: Props) => {
         }}
       >
         {!wide && <Header page={id} />}
-        <Page id={id} />
-        {!wide && (
+        <Page id={id} active={active} />
+        {!wide && id !== "lost" && (
           <Footer page={id} stack={stack} at={index} onOut={onOut} />
         )}
       </div>

@@ -20,6 +20,7 @@ const Footer = ({ page, stack, at, onOut }: Props) => {
   const crowded = stack.length > (wide ? 12 : 4);
 
   const help = () => {
+    // It says so itself.
     if (page === "lost") return "";
     if (!wide) return stack.length > 1 ? "" : "Press a window to go inside.";
     return stack.length > 1

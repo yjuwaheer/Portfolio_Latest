@@ -69,7 +69,7 @@ const AT_REST: Placement = { scale: 1, x: 0, y: 0, visible: false, swell: 1 };
 
 // What has its own use for a swipe, a scroll or the arrow keys.
 const TYPING = "input, textarea";
-const OWN_TOUCH = `[data-own-scroll], ${TYPING}`;
+const OWN_TOUCH = `[data-own-scroll], [data-own-touch], ${TYPING}`;
 const OWN_WHEEL = '[data-own-scroll="down"], textarea';
 
 // Whether the wheel is for what it is over. An open app keeps it in any case.
@@ -344,7 +344,7 @@ class Site extends React.Component<Props, State> {
 
     // Held open, the page inside grows to a lens that stays clear of the edges.
     const amount = this.opening * (1 - progress);
-    const lens = Math.min(width, height) * 0.235;
+    const lens = Math.max(Math.min(width, height) * 0.235, hole.radius);
     const edge = lens + 14;
     const swell = (lens / hole.radius) ** amount;
     const scale = inner.scale * swell;
@@ -382,10 +382,13 @@ class Site extends React.Component<Props, State> {
       // From far away a page looks like its window, with the picture still in it.
       const cover = plate.querySelector<HTMLElement>(".cover");
       if (cover) {
+        // A large window keeps its picture as well, until it opens.
+        const far = Math.max(64, this.holes[index - 1]?.radius || 0);
         const covered =
           index === 0 || scale >= 1
             ? 0
-            : clamp((130 - scale * radius) / 66, 0, 1);
+            : clamp((far + 66 - scale * radius) / 66, 0, 1) *
+              (far > 64 ? 1 - this.opening : 1);
         cover.style.opacity = String(covered);
         cover.style.visibility = covered ? "visible" : "hidden";
       }
@@ -601,6 +604,15 @@ class Site extends React.Component<Props, State> {
     this.closeTimer = window.setTimeout(() => this.hold(0), 60);
   };
 
+  // Close the window at once, because it is about to move.
+  private shut = () => {
+    if (!this.state.peeking || this.busy) return;
+    window.clearTimeout(this.closeTimer);
+    cancelAnimationFrame(this.opener);
+    this.opening = 0;
+    this.setState({ stack: this.here(), peeking: false });
+  };
+
   private hold(to: 0 | 1) {
     cancelAnimationFrame(this.opener);
     const from = this.opening;
@@ -814,6 +826,7 @@ class Site extends React.Component<Props, State> {
       goTo: this.goTo,
       peek: this.peek,
       unpeek: this.unpeek,
+      shut: this.shut,
     };
 
     return (
