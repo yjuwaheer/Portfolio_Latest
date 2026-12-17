@@ -1,4 +1,6 @@
 import React from "react";
+// Context
+import { useSite } from "../../contexts/SiteContext";
 // Styles
 import "./demos.css";
 
@@ -9,9 +11,9 @@ interface Props {
   onPick: (index: number) => void;
 }
 
-// My screenshots of an app. Pressing one opens that screen in the copy beside them.
+// My screenshots of an app. Pressing one opens that screen in the copy of it.
 const Thumbnails = ({ screens, shown, onPick }: Props) => (
-  <div className="thumbnails">
+  <div className={useSite().layout.wide ? "thumbnails" : "thumbnails-below"}>
     <div role="group" aria-label="Screens">
       {screens.map(([name, image], index) => (
         <button

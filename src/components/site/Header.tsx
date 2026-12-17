@@ -25,6 +25,7 @@ const CONTACTS = [
   },
 ];
 
+// Stays in place on a wide screen. On a phone it is at the top of every page.
 const Header = ({ page }: { page: string }) => (
   <header className="absolute inset-x-0 top-0 z-[90] flex flex-wrap items-center justify-between gap-x-[28px] px-[20px] py-[12px] wide:px-[44px] roomy:px-[60px]">
     <PageLink to="home" className="text-link font-extrabold">
@@ -33,7 +34,7 @@ const Header = ({ page }: { page: string }) => (
 
     <nav
       aria-label="Pages"
-      className="order-2 flex flex-[1_0_100%] gap-[24px] wide:order-none wide:flex-initial wide:gap-[30px]"
+      className="order-2 flex flex-[1_0_100%] gap-[clamp(10px,calc(30vw-84px),24px)] wide:order-none wide:flex-initial wide:gap-[30px]"
     >
       {["home", "projects", "about"].map((id) => {
         const here = sectionOf(page) === id;

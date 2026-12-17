@@ -16,3 +16,13 @@ test("the words keep their least width, and their size, on a smaller screen", ()
   expect(width).toBe(1360 - 120 - PROJECT.words - PROJECT.across);
   expect(line).toBeUndefined();
 });
+
+test("a phone on its side is still a phone", () => {
+  expect(at(932, 430).wide).toBe(false);
+  expect(at(1024, 700).wide).toBe(true);
+});
+
+test("on a phone an app made for one fits the page, up to the size of a phone", () => {
+  expect(at(360, 633).phone).toBe(360 - 40);
+  expect(at(768, 1024).phone).toBe(430);
+});

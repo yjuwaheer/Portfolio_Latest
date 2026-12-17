@@ -9,7 +9,7 @@ import { BORDER, DESK } from "../../lib/layout";
 import "./demos.css";
 
 // The shape of the picture for a phone: its width over its height.
-const PHONE_SHAPE = 0.78;
+const PHONE_SHAPE = 390 / 760;
 
 // What an app may do here. Leaving for another page is not on the list.
 const ALLOWED =
@@ -111,19 +111,17 @@ const LiveApp = ({ project, open, onOpen }: Props) => {
 
   if (!layout.wide) {
     return (
-      <div className="picture-room">
-        <div
-          role="img"
-          aria-label={`The real ${name}`}
-          className="picture picture-across"
-          style={
-            {
-              "--shape": PHONE_SHAPE,
-              backgroundImage: `url(${live.phoneImage})`,
-            } as React.CSSProperties
-          }
-        />
-      </div>
+      <div
+        role="img"
+        aria-label={`The real ${name}`}
+        className="picture picture-phone"
+        style={
+          {
+            "--shape": PHONE_SHAPE,
+            backgroundImage: `url(${live.phoneImage})`,
+          } as React.CSSProperties
+        }
+      />
     );
   }
 

@@ -9,6 +9,7 @@ import { PROJECTS } from "../../data/projects";
 
 const Projects = () => {
   const { layout, hint, setHint, peek, unpeek } = useSite();
+  const { wide } = layout;
 
   return (
     <div className="flex flex-1 flex-col justify-between gap-[14px]">
@@ -24,7 +25,10 @@ const Projects = () => {
             peek(id);
           };
           return (
-            <React.Fragment key={id}>
+            <span
+              key={id}
+              className="mb-[18px] block wide:mb-0 wide:inline"
+            >
               <span className="whitespace-nowrap">
                 <PageLink
                   to={id}
@@ -42,20 +46,24 @@ const Projects = () => {
                   onLook={() => setHint(line)}
                 />
               </span>{" "}
-            </React.Fragment>
+              {!wide && (
+                <span className="block text-[17px] font-normal leading-[1.35] tracking-normal [font-stretch:88%]">
+                  {line}
+                </span>
+              )}
+            </span>
           );
         })}
       </p>
 
-      <p
-        aria-live="polite"
-        className="copy min-h-[2.7em] max-w-[62ch] leading-[1.35]"
-      >
-        {hint ||
-          (layout.wide
-            ? "Point at a window to look inside. Press it to go in."
-            : "Press a window to go inside.")}
-      </p>
+      {wide && (
+        <p
+          aria-live="polite"
+          className="copy min-h-[2.7em] max-w-[62ch] leading-[1.35]"
+        >
+          {hint || "Point at a window to look inside. Press it to go in."}
+        </p>
+      )}
     </div>
   );
 };

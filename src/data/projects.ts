@@ -70,7 +70,7 @@ export const PROJECTS: Project[] = [
       "Made in 2021 with Electron, React, TypeScript and Tailwind. It is a desktop app, so here is a copy of its window. The menu, the tasks and the settings all work.",
     href: "/documents/Tracker.Setup.1.0.0.exe",
     action: "Download for Windows",
-    phoneNote: "Drag it sideways to see the whole window.",
+    phoneNote: "Press a window to turn it sideways and use it.",
     color: "#FEAACA",
     look: {
       icon: "M6 4.5h12V21H6zM9.5 2.5h5v4h-5zM9 11h1M12.5 11H15M9 15.5h1M12.5 15.5H15",
@@ -145,11 +145,7 @@ export const PROJECTS: Project[] = [
     facts: "Made in 2022 by a team of four, with C++, SFML and GLSL shaders.",
     href: "https://www.youtube.com/watch?v=PsfP5HsXaV0",
     action: "Watch on YouTube",
-    links: [
-      ["Trailer", "https://www.youtube.com/watch?v=2XRu783aE84"],
-      ["Demo", "https://youtu.be/TXDDhg4gdHA"],
-      ["Presentation", "https://www.youtube.com/watch?v=OpwiS1YRkjk"],
-    ],
+    links: [["Trailer", "https://www.youtube.com/watch?v=2XRu783aE84"]],
     note: "The keys: W, A, S and D move, space shoots, 1 to 4 attack and P pauses.",
     color: "#00EC89",
     look: {
@@ -189,7 +185,7 @@ export const PROJECTS: Project[] = [
     facts:
       "Made in 2021 with Node, Express, EJS and MongoDB. The real site is offline, so here is a copy of it. Its prices and company figures are samples.",
     note: "Its Home and Learn pages are not in this copy.",
-    phoneNote: "Drag it sideways to see the whole window.",
+    phoneNote: "Press a window to turn it sideways and use it.",
     color: "#C0EA10",
     look: {
       icon: "M6 5v3M6 15v4M4 8h4v7H4zM12 3v4M12 13v4M10 7h4v6h-4zM18 8v3M18 17v3M16 11h4v6h-4z",

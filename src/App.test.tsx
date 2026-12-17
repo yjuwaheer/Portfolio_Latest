@@ -165,3 +165,75 @@ test("shares you buy in the Trading App end up in its portfolio", () => {
   fireEvent.click(screen.getByText("PORTFOLIO"));
   expect(screen.getByRole("row", { name: /^TSLA 2 / })).toBeInTheDocument();
 });
+
+describe("on a phone", () => {
+  const { innerWidth, innerHeight } = window;
+
+  beforeEach(() => {
+    window.innerWidth = 390;
+    window.innerHeight = 844;
+    // What the browser does with a dialog, which jsdom leaves out.
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+      this.dispatchEvent(new Event("close"));
+    };
+  });
+
+  afterEach(() => {
+    window.innerWidth = innerWidth;
+    window.innerHeight = innerHeight;
+  });
+
+  test("a project also has the next one at its end, and the last one home", () => {
+    PROJECTS.forEach((project, index) => {
+      const { unmount } = open(`/projects/${project.id}`);
+      const next = PROJECTS[index + 1];
+      const name = `Next, ${next ? next.name : "Home"}`;
+      // The other one is beside the name of the project.
+      const windows = screen.getAllByRole("link", { name });
+      expect(windows).toHaveLength(next ? 2 : 1);
+      unmount();
+    });
+  });
+
+  test("scrolling stays on the page, and Escape leaves it", async () => {
+    open("/projects/recipe");
+    fireEvent.wheel(screen.getByRole("region"), { deltaY: -900 });
+    fireEvent.keyDown(document.body, { key: "PageUp" });
+    expect(page()).toBe("Recipe App");
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    await waitFor(() => expect(page()).toBe("Projects"));
+  });
+
+  test("a window of the Tracker App opens over the screen, and is in use", () => {
+    open("/projects/tracker");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(
+      screen.getByLabelText("Open Projects across the whole screen")
+    );
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByText("Create Project")).toBeInTheDocument();
+    fireEvent.click(dialog.getByRole("button", { name: "Tasks" }));
+    expect(dialog.queryByText("Create Project")).toBeNull();
+    expect(dialog.getByText("C++ library")).toBeInTheDocument();
+
+    // It does not take the page along.
+    fireEvent.keyDown(dialog.getByText("C++ library"), { key: "Escape" });
+    fireEvent.click(dialog.getByLabelText("Close"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(page()).toBe("Tracker App");
+  });
+
+  test("every picture of a game is there", () => {
+    open("/projects/mad-wizard");
+    const { screens } = PROJECTS.find(({ id }) => id === "mad-wizard")!;
+    screens?.list.forEach(({ name, shows }) => {
+      expect(screen.getByRole("img", { name: shows })).toBeInTheDocument();
+      expect(screen.getByText(name)).toBeInTheDocument();
+    });
+  });
+});

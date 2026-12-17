@@ -17,6 +17,10 @@ export const MemoryProvider = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
+// Parts of some records, as the components inside see them. Nothing is remembered.
+const PretendContext = React.createContext<Record<string, object>>({});
+export const Pretend = PretendContext.Provider;
+
 /**
  * useState for something that has to outlive its page. Pages come and go as you
  * zoom, but a drawing or a half-finished sum is still there when you come back.
@@ -42,6 +46,7 @@ type Change<T> = Partial<T> | ((value: T) => Partial<T>);
 // The same for an object, of which you change a few parts at a time.
 export function useRecord<T extends object>(key: string, initial: T) {
   const [value, setValue] = useMemory(key, initial);
+  const pretended = useContext(PretendContext)[key];
 
   const change = useCallback(
     (parts: Change<T>) =>
@@ -52,5 +57,5 @@ export function useRecord<T extends object>(key: string, initial: T) {
     [setValue]
   );
 
-  return [value, change] as const;
+  return [pretended ? { ...value, ...pretended } : value, change] as const;
 }

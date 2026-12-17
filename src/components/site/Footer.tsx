@@ -14,23 +14,21 @@ interface Props {
   onOut: (index: number) => void;
 }
 
+// Stays in place on a wide screen. On a phone it is at the end of every page.
 const Footer = ({ page, stack, at, onOut }: Props) => {
   const { wide } = useSite().layout;
   const crowded = stack.length > (wide ? 12 : 4);
 
   const help = () => {
     if (page === "lost") return "";
-    if (stack.length > 1)
-      return wide
-        ? "Scroll down to go deeper, up to come back out."
-        : "Swipe up or down.";
-    return wide
-      ? "Point at a window to look inside, press it to go in."
-      : "Press a window, or swipe up.";
+    if (!wide) return stack.length > 1 ? "" : "Press a window to go inside.";
+    return stack.length > 1
+      ? "Scroll down to go deeper, up to come back out."
+      : "Point at a window to look inside, press it to go in.";
   };
 
   return (
-    <footer className="absolute inset-x-0 bottom-0 z-[90] flex min-h-[62px] items-center justify-between gap-[20px] px-[20px] pt-[8px] pb-[14px] wide:px-[44px] roomy:px-[60px]">
+    <footer className="mt-[28px] mb-[22px] flex min-h-[44px] flex-none items-center justify-between gap-[20px] wide:absolute wide:inset-x-0 wide:bottom-0 wide:z-[90] wide:my-0 wide:min-h-[62px] wide:px-[44px] wide:pt-[8px] wide:pb-[14px] roomy:px-[60px]">
       <div role="group" aria-label="Where you are" className="flex items-center">
         {stack.length > 1 &&
           stack.map((id, index) => {

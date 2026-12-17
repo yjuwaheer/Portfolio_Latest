@@ -1,5 +1,7 @@
 import React from "react";
 // Components
+import Footer from "./Footer";
+import Header from "./Header";
 import Picture from "./Picture";
 import About from "../pages/About";
 import Dad from "../pages/Dad";
@@ -16,7 +18,7 @@ import { findProject } from "../../data/projects";
 import { findChapter } from "../../data/text";
 import { colorOf, lookOf } from "../../data/windows";
 // Lib
-import { titleOf } from "../../lib/routes";
+import { Stack, titleOf } from "../../lib/routes";
 
 const PAGES: Record<string, React.ComponentType> = {
   home: Home,
@@ -43,12 +45,15 @@ interface Props {
   radius: number;
   // The page that fills the screen. The others are out of reach.
   active: boolean;
+  // The pages you went through to get to this one, which comes last.
+  stack: Stack;
+  onOut: (index: number) => void;
 }
 
 // One page, as a circle the camera can move.
-const Plate = ({ id, index, radius, active }: Props) => {
+const Plate = ({ id, index, radius, active, stack, onOut }: Props) => {
   const { layout } = useSite();
-  const { width, height, padding } = layout;
+  const { wide, width, height, padding } = layout;
   const color = colorOf(id);
 
   return (
@@ -78,7 +83,11 @@ const Plate = ({ id, index, radius, active }: Props) => {
           padding,
         }}
       >
+        {!wide && <Header page={id} />}
         <Page id={id} />
+        {!wide && (
+          <Footer page={id} stack={stack} at={index} onOut={onOut} />
+        )}
       </div>
       <span aria-hidden="true" className="cover">
         <Picture look={lookOf(id)} color={color} />

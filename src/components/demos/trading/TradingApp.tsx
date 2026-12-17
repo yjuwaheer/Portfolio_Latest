@@ -2,6 +2,7 @@ import React, { MouseEvent } from "react";
 // Components
 import AppFrame from "../AppFrame";
 import Dashboard from "./Dashboard";
+import DeskWindows from "../DeskWindows";
 import Glyph from "../Glyph";
 import Info from "./Info";
 import Portfolio from "./Portfolio";
@@ -9,17 +10,29 @@ import Portfolio from "./Portfolio";
 import { useSite } from "../../../contexts/SiteContext";
 // Data
 import { NEW_ACCOUNT } from "./account";
-import { useTrading } from "./state";
+import { TradingPage, useTrading } from "./state";
 // Lib
 import useAppFonts from "../../../lib/useAppFonts";
 // Styles
 import "./trading.css";
 
 const NAME = "Trading App";
-// The width of the window it was made in.
+// The width of the window it was made in, and its height on a phone.
 const WIDTH = 1536;
+const HEIGHT = 860;
 
 const PAGES = { dashboard: Dashboard, info: Info, portfolio: Portfolio };
+
+const TITLES: [TradingPage, string][] = [
+  ["dashboard", "Dashboard"],
+  ["info", "More about a share"],
+  ["portfolio", "Portfolio"],
+];
+// Each of them with nothing open over it.
+const WINDOWS = TITLES.map(([page, title]) => ({
+  title,
+  at: { page, searching: false, dialog: "" as const },
+}));
 
 const DIALOGS = {
   invalid: {
@@ -80,14 +93,10 @@ const Dialog = () => {
   );
 };
 
-// A copy of the Trading App, made from its code. Home, Learn and Logout lead nowhere.
-const TradingApp = () => {
-  const { layout } = useSite();
+// Everything inside its window. Home, Learn and Logout lead nowhere.
+const Inside = () => {
   const { state, change, open } = useTrading();
-  useAppFonts();
   const Page = PAGES[state.page];
-  const { wide } = layout;
-  const scale = wide ? Math.min(0.62, layout.frame(NAME).width / WIDTH) : 0.5;
 
   // Pressing anywhere else closes the results of the search.
   const closeSearch = ({ target }: MouseEvent) => {
@@ -96,11 +105,7 @@ const TradingApp = () => {
   };
 
   return (
-    <AppFrame
-      className="trading"
-      scale={scale}
-      width={wide ? undefined : WIDTH}
-    >
+    <>
       <div className="h-full" data-own-scroll="down" onClick={closeSearch}>
         <div className="trading-nav">
           <div>
@@ -122,7 +127,34 @@ const TradingApp = () => {
         <Page />
       </div>
       <Dialog />
+    </>
+  );
+};
+
+// A copy of the Trading App, made from its code.
+const TradingApp = () => {
+  const { layout } = useSite();
+  const { change } = useTrading();
+  useAppFonts();
+
+  return layout.wide ? (
+    <AppFrame
+      className="trading"
+      scale={Math.min(0.62, layout.frame(NAME).width / WIDTH)}
+    >
+      <Inside />
     </AppFrame>
+  ) : (
+    <DeskWindows
+      app="trading"
+      pages={WINDOWS}
+      width={WIDTH}
+      height={HEIGHT}
+      className="trading"
+      onOpen={change}
+    >
+      <Inside />
+    </DeskWindows>
   );
 };
 

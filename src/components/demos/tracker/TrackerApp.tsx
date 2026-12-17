@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 // Components
 import AppFrame from "../AppFrame";
 import Dashboard from "./Dashboard";
+import DeskWindows from "../DeskWindows";
 import Dialog from "./Dialog";
 import Glyph from "../Glyph";
 import Projects from "./Projects";
@@ -21,6 +22,8 @@ const NAME = "Tracker App";
 // The smallest window in which everything fits, and the height it is drawn for.
 const NARROWEST = 995;
 const HEIGHT = 717;
+// The height of that window on a phone.
+const LOWEST = 630;
 
 const PAGES: { name: string; icon: GlyphName }[] = [
   { name: "Dashboard", icon: "home" },
@@ -28,6 +31,11 @@ const PAGES: { name: string; icon: GlyphName }[] = [
   { name: "Projects", icon: "board" },
   { name: "Settings", icon: "gear" },
 ];
+// Each of them with nothing open over it.
+const WINDOWS = PAGES.map(({ name }, page) => ({
+  title: name,
+  at: { page, menu: 0, dialog: "" as const },
+}));
 
 const Logo = () => (
   <svg aria-hidden="true" viewBox="0 0 48 48" className="glyph text-4xl">
@@ -118,10 +126,9 @@ const TopBar = () => {
   );
 };
 
-// A copy of the Tracker App, made from its code and my screenshots of it.
-const TrackerApp = () => {
-  const { layout } = useSite();
-  const [{ page, theme, dialog }] = useTracker();
+// Everything inside its window, which is "width" pixels wide.
+const Inside = ({ width }: { width: number }) => {
+  const [{ page, dialog }] = useTracker();
   const [toast, setToast] = useState("");
   const later = useTimer();
 
@@ -130,22 +137,8 @@ const TrackerApp = () => {
     later(() => setToast(""), 3500);
   };
 
-  const { wide } = layout;
-  const room = layout.frame(NAME);
-  const scale = wide
-    ? Math.max(0.66, Math.min(0.86, room.height / HEIGHT))
-    : 0.68;
-  const width = wide
-    ? Math.max(NARROWEST, Math.floor(room.width / scale))
-    : NARROWEST;
-
   return (
-    <AppFrame
-      className="tracker"
-      scale={scale}
-      width={wide ? undefined : NARROWEST}
-      style={themeStyle(theme)}
-    >
+    <>
       <div className="h-full" data-own-scroll="down">
         <div className="flex min-h-full bg-tracker-50">
           <Sidebar />
@@ -169,6 +162,36 @@ const TrackerApp = () => {
           </div>
         )}
       </div>
+    </>
+  );
+};
+
+// A copy of the Tracker App, made from its code and my screenshots of it.
+const TrackerApp = () => {
+  const { layout } = useSite();
+  const [{ theme }, change] = useTracker();
+  const look = { className: "tracker", style: themeStyle(theme) };
+
+  if (!layout.wide)
+    return (
+      <DeskWindows
+        app="tracker"
+        pages={WINDOWS}
+        width={NARROWEST}
+        height={LOWEST}
+        onOpen={change}
+        {...look}
+      >
+        <Inside width={NARROWEST} />
+      </DeskWindows>
+    );
+
+  const room = layout.frame(NAME);
+  const scale = Math.max(0.66, Math.min(0.86, room.height / HEIGHT));
+
+  return (
+    <AppFrame scale={scale} {...look}>
+      <Inside width={Math.max(NARROWEST, Math.floor(room.width / scale))} />
     </AppFrame>
   );
 };

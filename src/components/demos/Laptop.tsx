@@ -26,7 +26,8 @@ interface Grip {
 }
 
 const Laptop = () => {
-  const { width, height, right, bottom } = useSite().layout.laptop;
+  const { wide, laptop } = useSite().layout;
+  const { width, height, right, bottom } = laptop;
   const [side, setSide] = useMemory("laptop", RESTING_SIDE);
   const [loaded, setLoaded] = useMemory("laptop sides", false);
   const grip = useRef<Grip | null>(null);
@@ -51,8 +52,8 @@ const Laptop = () => {
     <button
       type="button"
       aria-label="A laptop. Drag it, or use the arrow keys, to turn it around"
-      className="laptop absolute cursor-grab touch-pan-y active:cursor-grabbing"
-      style={{ width, height, right, bottom }}
+      className="laptop relative mx-auto flex-none cursor-grab touch-pan-y active:cursor-grabbing wide:absolute"
+      style={wide ? { width, height, right, bottom } : { width, height }}
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId);
         grip.current = {
@@ -69,7 +70,7 @@ const Laptop = () => {
         const y = event.clientY - held.y;
         if (!held.turning) {
           if (Math.max(Math.abs(x), Math.abs(y)) < UNDECIDED) return;
-          // Up or down is a swipe to another page, which Site.tsx takes over.
+          // Up or down is for the page: it scrolls, or Site.tsx takes over.
           if (Math.abs(y) > Math.abs(x)) return release();
           held.turning = true;
         }

@@ -23,7 +23,7 @@
 @layer components {
   /* The site fills the screen, and everything on it is moved by Site.tsx. */
   .site {
-    @apply relative h-screen min-h-[560px] overflow-hidden font-sans text-[19px] leading-[1.45] text-ink;
+    @apply relative h-screen overflow-hidden wide:min-h-[560px] font-sans text-[19px] leading-[1.45] text-ink;
     height: 100dvh;
     font-stretch: 88%;
   }
@@ -56,8 +56,11 @@
     pointer-events: none;
   }
 
+  /* On a phone a page is as long as it needs to be. */
   .face {
-    @apply absolute flex flex-col;
+    @apply absolute flex flex-col overflow-x-hidden overflow-y-auto wide:overflow-visible;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
   }
 
   .cover {

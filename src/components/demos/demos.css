@@ -9,12 +9,20 @@
   background: #ffffff;
 }
 
-/* On a phone, a window made for a desk is wider than its frame. */
-.app-frame[data-own-scroll] {
-  overflow: auto hidden;
-  overscroll-behavior-x: contain;
-  touch-action: pan-x pan-y;
-  scrollbar-width: none;
+/* On a phone, an app made for a desk is a small window, as wide as the page. */
+.app-frame-small {
+  border-radius: 14px;
+}
+
+/*
+ * And all the apps made for a phone are this size there, whatever is on their
+ * screen. A long list scrolls inside, and at its end the page goes on.
+ */
+.app-frame-phone {
+  height: auto;
+  max-width: 430px;
+  aspect-ratio: 390 / 760;
+  border-radius: 24px;
 }
 
 /*
@@ -41,15 +49,35 @@
   scrollbar-color: #9b9b9b transparent;
 }
 
-.app-frame[data-own-scroll] [data-own-scroll="down"] {
-  overscroll-behavior-x: auto;
-  touch-action: pan-x pan-y;
-}
-
 [data-own-scroll="across"] {
   overflow: auto hidden;
   touch-action: pan-x;
   scrollbar-width: none;
+}
+
+.app-frame-phone [data-own-scroll] {
+  overscroll-behavior: auto;
+  touch-action: pan-x pan-y;
+}
+
+/* A window across the whole screen of a phone, turned on its side. */
+.sideways {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: theme("colors.ink");
+  color: #ffffff;
+}
+
+.sideways [data-own-scroll] {
+  touch-action: pan-x pan-y;
 }
 
 /* A picture of an app, as large as fits in the room it has. --shape is its width over its height. */
@@ -58,7 +86,6 @@
   width: 100%;
   height: 100%;
   align-items: flex-start;
-  justify-content: center;
   container-type: size;
 }
 
@@ -77,18 +104,28 @@
   background-size: calc(100% + 2px) calc(100% + 2px);
 }
 
-/* Always as wide as the page. A short screen trims its bottom instead of its sides. */
-.picture-across {
+/* On a phone it is as wide as the page, and one of a phone app is the size of those. */
+.picture-whole,
+.picture-phone {
   width: 100%;
-  height: min(100cqh, 100cqw / var(--shape));
-  aspect-ratio: auto;
-  background-size: calc(100% + 2px) auto;
+  border-radius: 14px;
+  background-size: 100% 100%;
 }
 
-@media (min-width: 900px) {
-  .picture-room {
-    justify-content: flex-start;
-  }
+.picture-phone {
+  max-width: 430px;
+  border-radius: 24px;
+}
+
+/* The name of a picture or a window, and what you can do with it. */
+.caption {
+  display: flex;
+  min-height: 26px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 17px;
+  font-weight: 700;
 }
 
 /* Small pictures of a phone's screens, to pick one from. */
@@ -154,6 +191,30 @@
 
 .thumbnails-between .thumbnails img {
   height: min(78cqh, (50cqw - 20px) / 0.4632);
+}
+
+/* On a phone, three in a row below the phone app. */
+.thumbnails-below > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px 14px;
+}
+
+.thumbnails-below button {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.thumbnails-below [aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+
+.thumbnails-below img {
+  width: 100%;
+  margin-bottom: 6px;
 }
 
 .glyph {

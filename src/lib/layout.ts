@@ -22,8 +22,9 @@ export interface Place {
 }
 
 /**
- * The sizes that depend on the screen, in pixels. Everything that only changes
- * at a breakpoint is a Tailwind class instead.
+ * The sizes that depend on the screen, in pixels. On a wide screen a page fits,
+ * and on a phone it scrolls. Everything that only changes at a breakpoint is a
+ * Tailwind class instead.
  */
 export interface Layout {
   width: number;
@@ -32,6 +33,8 @@ export interface Layout {
   wide: boolean;
   // Where a page's content starts and ends, clear of the header and footer.
   padding: string;
+  // How wide that content can be.
+  across: number;
   hello: number;
   laptop: LaptopLayout;
   projects: number;
@@ -42,8 +45,8 @@ export interface Layout {
   place: (name: string, shape?: number) => Place;
   // The inside of the frame around an app in that place.
   frame: (name: string) => { width: number; height: number };
-  // How wide a phone is, with its frame, when it stands at the full height of a
-  // page. On a phone, that is the page itself.
+  // How wide a phone is, with its frame. On a wide screen it stands at the full
+  // height of a page.
   phone: number;
   // Whether screenshots fit between the words about a project and its phone.
   between: (name: string) => boolean;
@@ -56,6 +59,9 @@ export interface Layout {
   dad: number;
   lost: number;
 }
+
+// The least height of a page. A lower screen scrolls.
+const LEAST_HEIGHT = 560;
 
 // The height of the laptop's picture next to its width.
 const LAPTOP_RATIO = 0.917;
@@ -84,24 +90,21 @@ const LARGE = { width: 380, height: 400 };
 export const BETWEEN = { words: 380, screenshots: 0.6 };
 
 /**
- * Stands the laptop in the corner of a w by h page. On a wide screen it reaches
- * up beside the sentence, which is sentenceHeight tall and goes around it.
+ * Stands the laptop in the corner of a w by h page, where it reaches up beside
+ * the sentence, which is sentenceHeight tall and goes around it. On a phone it
+ * has the width of the page to itself.
  */
 function placeLaptop(
-  screen: number,
+  wide: boolean,
   w: number,
   h: number,
   side: number,
   bottom: number,
   sentenceHeight: number
 ): LaptopLayout {
-  const wide = screen >= 900;
-  const large = screen >= 600;
   const width = wide
     ? Math.min(500, w * 0.4, h * 0.72)
-    : large
-    ? Math.min(380, w * 0.46)
-    : Math.min(215, (w - 146) / 0.96);
+    : Math.min(420, w * 0.98);
   const height = width * LAPTOP_RATIO;
   const top = h - height * (1 - EMPTY.below);
 
@@ -124,7 +127,7 @@ function placeLaptop(
     height,
     right: side - width * EMPTY.right,
     bottom: bottom - height * EMPTY.below,
-    beside: large ? width * 0.97 + 20 : 0,
+    beside: wide ? width * 0.97 + 20 : 0,
     gaps,
   };
 }
@@ -134,21 +137,21 @@ export function getLayout(
   height: number,
   fitter: TextFitter
 ): Layout {
-  const wide = width >= 900;
-  const short = height < 720;
-  const side = width >= 1100 ? 60 : wide ? 44 : 20;
+  const wide = width >= 900 && height >= 520;
+  const side = !wide ? 20 : width >= 1100 ? 60 : 44;
   const top = wide ? 78 : 112;
-  const bottom = 68;
+  // On a phone the footer comes after the content, instead of lying over it.
+  const bottom = wide ? 68 : 0;
   const w = width - side * 2;
-  const h = height - top - bottom;
-  const helloHeight = h - (wide ? 226 : short ? 320 : 350);
-  const laptop = placeLaptop(width, w, h, side, bottom, helloHeight);
-  const largest = wide ? Math.min(200, h * 0.178) : short ? 54 : 64;
+  const h = (wide ? height : Math.max(height, LEAST_HEIGHT)) - top - bottom;
+  const helloHeight = h - 226;
+  const laptop = placeLaptop(wide, w, h, side, bottom, helloHeight);
+  const largest = wide ? Math.min(200, h * 0.178) : Math.min(84, w * 0.2);
   const summary = wide ? Math.min(74, h * 0.11) : 17;
   // It keeps the shape of a phone, as long as the page is wide enough for that.
   const phone = wide
     ? Math.max(280, Math.min(Math.max(350, w * 0.28), h * 0.486))
-    : w;
+    : Math.min(430, w);
 
   const unbroken = (name: string) => name.replace(/ /g, "~") + "●";
   const project = (name: string, beside = 0) =>
@@ -178,22 +181,21 @@ export function getLayout(
     height,
     wide,
     padding: `${top}px ${side}px ${bottom}px`,
-    hello: fitter.fitAround(
-      MEASURED.hello,
-      w * 0.985,
-      helloHeight,
-      0.98,
-      210,
-      laptop.gaps
-    ),
+    across: w,
+    hello: wide
+      ? fitter.fitAround(
+          MEASURED.hello,
+          w * 0.985,
+          helloHeight,
+          0.98,
+          210,
+          laptop.gaps
+        )
+      : Math.min(92, w * 0.168),
     laptop,
-    projects: fitter.fit(
-      MEASURED.projects,
-      w * 0.985,
-      h - (wide ? 124 : 130),
-      1.02,
-      182
-    ),
+    projects: wide
+      ? fitter.fit(MEASURED.projects, w * 0.985, h - 124, 1.02, 182)
+      : Math.min(72, w * 0.148),
     project,
     place,
     frame: (name) => {
@@ -211,15 +213,11 @@ export function getLayout(
       return wide && left >= BETWEEN.screenshots * h;
     },
     summary,
-    avatar: wide ? Math.min(230, h * 0.3) : 104,
-    hi: wide ? Math.min(110, width * 0.08) : Math.min(52, width * 0.13),
-    passionate: fitter.fit(
-      MEASURED.passionate,
-      w * 0.985,
-      h - (wide ? 262 : 258),
-      0.93,
-      300
-    ),
+    avatar: wide ? Math.min(230, h * 0.3) : Math.min(240, w * 0.56),
+    hi: wide ? Math.min(110, width * 0.08) : Math.min(84, w * 0.19),
+    passionate: wide
+      ? fitter.fit(MEASURED.passionate, w * 0.985, h - 262, 0.93, 300)
+      : Math.min(120, w * 0.222),
     story: Math.min(
       ...MEASURED.story.map((text) =>
         fitter.fit(text, w * 0.97, h - (wide ? 90 : 60), 1.2, wide ? 64 : 40)

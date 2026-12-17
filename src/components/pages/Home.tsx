@@ -39,11 +39,13 @@ const Home = () => {
         </span>
       </h1>
 
+      {!layout.wide && <Laptop />}
+
       <div
-        className="flex flex-wrap items-end gap-x-[12px] gap-y-[18px] short:gap-y-[10px] wide:flex-nowrap wide:gap-x-[56px] wide:gap-y-[30px]"
+        className="flex flex-col gap-[18px] short:gap-[10px] wide:flex-row wide:items-end wide:gap-[56px]"
         style={{ paddingRight: layout.laptop.beside }}
       >
-        <div className="flex flex-[1_1_300px] flex-col items-start gap-[16px]">
+        <div className="flex flex-col items-start gap-[16px] wide:flex-[1_1_300px]">
           <p className="copy leading-[1.35]">
             I'm passionate about web development, and I'm always looking for
             opportunities to learn more.
@@ -53,7 +55,7 @@ const Home = () => {
           </a>
         </div>
 
-        <div className="flex flex-[1_1_150px] flex-col items-start">
+        <div className="flex flex-col items-start wide:flex-[1_1_150px]">
           <h2 className="mb-[4px] text-[19px] font-extrabold [font-stretch:75%]">
             Featured
           </h2>
@@ -61,7 +63,7 @@ const Home = () => {
             ({ id, name }) => (
               <span
                 key={id}
-                className="display small-type whitespace-nowrap text-[25px] leading-[1.4] wide:text-[31px]"
+                className="display small-type whitespace-nowrap text-[38px] leading-[1.3] wide:text-[31px] wide:leading-[1.4]"
               >
                 <PageLink
                   to={id}
@@ -84,7 +86,7 @@ const Home = () => {
         </div>
       </div>
 
-      <Laptop />
+      {layout.wide && <Laptop />}
     </div>
   );
 };

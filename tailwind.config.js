@@ -19,8 +19,9 @@ module.exports = {
       screens: {
         // src/lib/layout.ts measures with the same sizes.
         short: { raw: "(max-height: 719px) and (max-width: 899px)" },
-        wide: "900px",
-        roomy: "1100px",
+        // A phone on its side is wide too, but not high enough.
+        wide: { raw: "(min-width: 900px) and (min-height: 520px)" },
+        roomy: { raw: "(min-width: 1100px) and (min-height: 520px)" },
       },
     },
   },

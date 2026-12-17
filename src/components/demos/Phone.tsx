@@ -60,7 +60,7 @@ const Phone = ({
   const scale = (phone - (wide ? SHELL.wide : SHELL.phone)) / width;
 
   return (
-    <div className={wide ? "phone-shell" : "app-frame"}>
+    <div className={wide ? "phone-shell" : "app-frame app-frame-phone"}>
       <div className="phone-glass">
         <div
           className={`app-view phone-screen ${className}`}

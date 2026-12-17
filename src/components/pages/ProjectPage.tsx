@@ -2,8 +2,9 @@ import React from "react";
 // Components
 import { COPIES } from "../demos";
 import LiveApp from "../demos/LiveApp";
-import { ScreenPicker, ScreenPicture } from "../demos/Screens";
+import { AllScreens, ScreenPicker, ScreenPicture } from "../demos/Screens";
 import Icon from "../site/Icon";
+import Next from "../site/Next";
 import Window from "../site/Window";
 // Context
 import { useMemory } from "../../contexts/MemoryContext";
@@ -33,7 +34,7 @@ const gridOf = (
   { wide, phone }: Layout,
   { standing, between, width }: Kind
 ) => {
-  if (!wide) return `"name" auto "words" auto "show" ${FREE} / ${FREE}`;
+  if (!wide) return `"name" "words" "show" / ${FREE}`;
   if (between)
     return `"name aside show" auto "words aside show" ${FREE} / ${NAME} ${FREE} ${phone}px`;
   return standing
@@ -72,126 +73,143 @@ const ProjectPage = ({ project }: { project: Project }) => {
   const small = large ? "copy" : "text-[15px] wide:text-[17px]";
 
   return (
-    <div
-      className="grid min-h-0 flex-1 gap-[12px]"
-      style={{
-        gridTemplate: gridOf(layout, {
-          standing,
-          between,
-          width: alone ? 0 : width,
-        }),
-        gap: wide ? `${PROJECT.down}px ${PROJECT.across}px` : undefined,
-      }}
-    >
-      <h1
-        className="display whitespace-nowrap leading-none [grid-area:name]"
+    <>
+      <div
+        className="grid flex-none gap-[14px] wide:min-h-0 wide:flex-1"
         style={{
-          fontSize: layout.project(
-            name,
-            standing ? layout.phone + PROJECT.across : 0
-          ),
+          gridTemplate: gridOf(layout, {
+            standing,
+            between,
+            width: alone ? 0 : width,
+          }),
+          gap: wide ? `${PROJECT.down}px ${PROJECT.across}px` : undefined,
         }}
       >
-        {name}
-        <Window
-          to={next ? next.id : "home"}
-          label={next ? `Next, ${next.name}` : "Home"}
-          main
-        />
-      </h1>
+        <h1
+          className="display whitespace-nowrap leading-none [grid-area:name]"
+          style={{
+            fontSize: layout.project(
+              name,
+              standing ? layout.phone + PROJECT.across : 0
+            ),
+          }}
+        >
+          {name}
+          <Window
+            to={next ? next.id : "home"}
+            label={next ? `Next, ${next.name}` : "Home"}
+            main
+          />
+        </h1>
 
-      <div className="flex min-w-0 flex-col items-start gap-[10px] [grid-area:words] wide:gap-[16px]">
-        <p
-          className={`[text-wrap:pretty] ${
-            large
-              ? "display max-w-[15em] leading-none"
-              : "text-[17px] font-bold leading-[1.25] wide:text-[25px] wide:leading-[1.16] wide:tracking-[-0.005em]"
-          }`}
-          style={large ? { fontSize: size } : undefined}
-        >
-          {line}
-        </p>
-        <p
-          className={`max-w-[34em] leading-[1.35] [text-wrap:pretty] ${small}`}
-        >
-          {facts}
-        </p>
-        {project.academic && (
-          <p className="flex items-center gap-[10px] font-bold">
-            <Icon path={CAP} className="h-[24px] w-[24px]" />
-            Academic project
-          </p>
-        )}
-        {(href || links.length > 0) && (
-          <div className="flex flex-wrap items-center gap-x-[20px] gap-y-[4px]">
-            {opens ? (
-              <button
-                type="button"
-                aria-pressed={open}
-                className="button"
-                onClick={() => setOpened(() => (open ? "" : id))}
-              >
-                {open ? "Close it" : "Use it here"}
-              </button>
-            ) : (
-              href && (
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="button"
-                >
-                  {action}
-                </a>
-              )
-            )}
-            {links.length > 0 && (
-              <div className="flex flex-wrap items-center gap-x-[20px] gap-y-[4px]">
-                {links.map(([label, address]) => (
-                  <a
-                    key={label}
-                    href={address}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-link underline decoration-2 underline-offset-[5px]"
-                  >
-                    {label}
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-        {note && (
+        <div className="flex min-w-0 flex-col items-start gap-[10px] [grid-area:words] wide:gap-[16px]">
           <p
-            role="status"
+            className={`[text-wrap:pretty] ${
+              large
+                ? "display max-w-[15em] leading-none"
+                : "text-[17px] font-bold leading-[1.25] wide:text-[25px] wide:leading-[1.16] wide:tracking-[-0.005em]"
+            }`}
+            style={large ? { fontSize: size } : undefined}
+          >
+            {line}
+          </p>
+          <p
             className={`max-w-[34em] leading-[1.35] [text-wrap:pretty] ${small}`}
           >
-            {note}
+            {facts}
           </p>
+          {project.academic && (
+            <p className="flex items-center gap-[10px] font-bold">
+              <Icon path={CAP} className="h-[24px] w-[24px]" />
+              Academic project
+            </p>
+          )}
+          {(href || links.length > 0) && (
+            <div className="flex flex-wrap items-center gap-x-[20px] gap-y-[4px]">
+              {opens ? (
+                <button
+                  type="button"
+                  aria-pressed={open}
+                  className="button"
+                  onClick={() => setOpened(() => (open ? "" : id))}
+                >
+                  {open ? "Close it" : "Use it here"}
+                </button>
+              ) : (
+                href && (
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="button"
+                  >
+                    {action}
+                  </a>
+                )
+              )}
+              {links.length > 0 && (
+                <div className="flex flex-wrap items-center gap-x-[20px] gap-y-[4px]">
+                  {links.map(([label, address]) => (
+                    <a
+                      key={label}
+                      href={address}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-link underline decoration-2 underline-offset-[5px]"
+                    >
+                      {label}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+          {note && (
+            <p
+              role="status"
+              className={`max-w-[34em] leading-[1.35] [text-wrap:pretty] ${small}`}
+            >
+              {note}
+            </p>
+          )}
+          {wide && !between && copy?.Aside && <copy.Aside />}
+          {wide && screens && <ScreenPicker project={project} />}
+        </div>
+
+        {between && copy?.Aside && (
+          <div className="thumbnails-between [grid-area:aside]">
+            <copy.Aside />
+          </div>
         )}
-        {wide && !between && copy?.Aside && <copy.Aside />}
-        {screens && <ScreenPicker project={project} />}
+
+        <div className="mt-[10px] min-h-0 min-w-0 [grid-area:show] wide:mt-0">
+          {copy && <copy.App />}
+          {live && (
+            <LiveApp
+              project={project}
+              open={open}
+              onOpen={() => setOpened(() => id)}
+            />
+          )}
+          {screens &&
+            (wide ? (
+              <ScreenPicture project={project} />
+            ) : (
+              <AllScreens project={project} />
+            ))}
+        </div>
       </div>
 
-      {between && copy?.Aside && (
-        <div className="thumbnails-between [grid-area:aside]">
+      {!wide && copy?.Aside && (
+        <div className="mt-[30px]">
+          <p className="mb-[10px] text-[17px] font-bold">
+            The screens of the real app
+          </p>
           <copy.Aside />
         </div>
       )}
-
-      <div className="min-h-0 min-w-0 [grid-area:show]">
-        {copy && <copy.App />}
-        {live && (
-          <LiveApp
-            project={project}
-            open={open}
-            onOpen={() => setOpened(() => id)}
-          />
-        )}
-        {screens && <ScreenPicture project={project} />}
-      </div>
-    </div>
+      {!wide && <Next to={next ? next.id : "home"} />}
+    </>
   );
 };
 

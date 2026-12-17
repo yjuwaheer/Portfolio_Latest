@@ -81,8 +81,13 @@ const scrollsByItself = (target: Element): boolean => {
   return !!list.parentElement && scrollsByItself(list.parentElement);
 };
 
-// Below this height the page scrolls as usual, so scrolling cannot zoom.
-const MIN_ZOOM_HEIGHT = 520;
+// How far these keys scroll a page, next to the height of the screen.
+const SCROLL_KEYS: Record<string, number> = {
+  ArrowUp: -0.12,
+  ArrowDown: 0.12,
+  PageUp: -0.88,
+  PageDown: 0.88,
+};
 
 const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
@@ -96,6 +101,9 @@ const easeInOut = (t: number) =>
  *
  * React decides which pages exist. Where they are is written straight to the
  * page by draw(), sixty times a second while the camera moves.
+ *
+ * On a wide screen every page fits, and scrolling moves the camera. On a phone
+ * the pages scroll, and only pressing a window, a link or a dot moves it.
  */
 class Site extends React.Component<Props, State> {
   private root = React.createRef<HTMLDivElement>();
@@ -124,6 +132,8 @@ class Site extends React.Component<Props, State> {
   private locked = false;
   private glide = new ScrollGlide();
   private pointer?: { x: number; y: number };
+  // The last thing that pointed at the page was a finger.
+  private byTouch = false;
   private touch?: { id: number; y: number };
   private dragged = false;
 
@@ -155,6 +165,8 @@ class Site extends React.Component<Props, State> {
     this.watcher = new ResizeObserver(this.resize);
     this.watcher.observe(root);
     root.addEventListener("wheel", this.wheel, { passive: false });
+    root.addEventListener("scroll", this.scrolled, true);
+    root.addEventListener("pointerover", this.pointed, true);
     window.addEventListener("keydown", this.keydown);
 
     // The type is fitted to the page, so it is measured again in the real font.
@@ -180,7 +192,10 @@ class Site extends React.Component<Props, State> {
 
   componentWillUnmount() {
     this.watcher?.disconnect();
-    this.root.current?.removeEventListener("wheel", this.wheel);
+    const root = this.root.current;
+    root?.removeEventListener("wheel", this.wheel);
+    root?.removeEventListener("scroll", this.scrolled, true);
+    root?.removeEventListener("pointerover", this.pointed, true);
     window.removeEventListener("keydown", this.keydown);
     document.fonts?.removeEventListener("loadingdone", this.remeasure);
     cancelAnimationFrame(this.flight);
@@ -239,10 +254,32 @@ class Site extends React.Component<Props, State> {
     );
   }
 
+  // A page can have two windows to the same place. Then it is the one you see.
   private windowTo(index: number, id: string) {
-    return this.plate(index)?.querySelector<HTMLElement>(
-      `.window[data-to="${id}"]`
+    const all = Array.from(
+      this.plate(index)?.querySelectorAll<HTMLElement>(
+        `.window[data-to="${id}"]`
+      ) || []
     );
+    return all.find((opening) => this.inSight(opening)) || all[0];
+  }
+
+  private inSight(opening: HTMLElement) {
+    const { top, bottom } = opening.getBoundingClientRect();
+    return top >= 0 && bottom <= this.state.height;
+  }
+
+  // Scrolls the pages from one to another to the window the camera goes through.
+  private reveal(from: number, to: number) {
+    if (this.getLayout().wide) return;
+    for (let index = from; index < to; index++) {
+      const opening = this.windowTo(index, this.state.stack[index + 1]);
+      const face = opening?.closest(".face");
+      if (!opening || !face || this.inSight(opening)) continue;
+      const { top, height } = opening.getBoundingClientRect();
+      face.scrollTop += top + height / 2 - this.state.height / 2;
+      delete this.holes[index];
+    }
   }
 
   // The window that leads from one page in the stack to the next.
@@ -457,6 +494,7 @@ class Site extends React.Component<Props, State> {
         hint: "",
       });
     }
+    this.reveal(at, at + 1);
     await this.run(at + 1, 1050);
     await this.land(passing);
   };
@@ -472,6 +510,7 @@ class Site extends React.Component<Props, State> {
       peeking: false,
       hint: "",
     });
+    this.reveal(to, this.state.stack.length - 1);
     await this.run(to, 560 + 360 * Math.abs(this.depth - to));
     await this.land(passing);
   };
@@ -528,6 +567,7 @@ class Site extends React.Component<Props, State> {
         peeking: false,
         hint: "",
       });
+      this.reveal(shared - 1, target.length - 1);
       const steps = target.length - shared;
       await this.run(target.length - 1, Math.min(1050 + 300 * (steps - 1), 1800));
       await this.land();
@@ -539,6 +579,8 @@ class Site extends React.Component<Props, State> {
   private peek = (id: string) => {
     if (this.busy || this.state.flying || this.from !== undefined || this.touch)
       return;
+    // Touching a window there may be the start of a scroll.
+    if (this.byTouch && !this.getLayout().wide) return;
     window.clearTimeout(this.closeTimer);
     const at = Math.round(this.depth);
     const { stack, peeking } = this.state;
@@ -584,6 +626,17 @@ class Site extends React.Component<Props, State> {
     };
     this.opener = requestAnimationFrame(tick);
   }
+
+  private pointed = (event: PointerEvent) => {
+    this.byTouch = event.pointerType === "touch";
+  };
+
+  // The windows of a page move along when it scrolls.
+  private scrolled = (event: Event) => {
+    if (this.busy || !(event.target as Element).matches(".face")) return;
+    this.holes = {};
+    if (this.state.peeking) this.draw();
+  };
 
   // ---- Scrolling, pinching and swiping move the camera by hand ----
 
@@ -672,7 +725,7 @@ class Site extends React.Component<Props, State> {
   }
 
   private wheel = (event: WheelEvent) => {
-    if (this.state.height < MIN_ZOOM_HEIGHT) return;
+    if (!this.getLayout().wide) return;
     if (!event.ctrlKey && scrollsByItself(event.target as Element)) return;
     event.preventDefault();
     this.pointer = { x: event.clientX, y: event.clientY };
@@ -686,7 +739,7 @@ class Site extends React.Component<Props, State> {
 
   private pointerDown = (event: React.PointerEvent) => {
     this.dragged = false;
-    if (event.pointerType !== "touch") return;
+    if (event.pointerType !== "touch" || !this.getLayout().wide) return;
     if ((event.target as Element).closest(OWN_TOUCH)) return;
     this.touch = { id: event.pointerId, y: event.clientY };
     this.pointer = { x: event.clientX, y: event.clientY };
@@ -699,7 +752,6 @@ class Site extends React.Component<Props, State> {
     }
     const { touch } = this;
     if (!touch || touch.id !== event.pointerId) return;
-    if (this.state.height < MIN_ZOOM_HEIGHT) return;
     const distance = touch.y - event.clientY;
     if (!this.dragged && Math.abs(distance) < 12) return;
     this.dragged = true;
@@ -723,7 +775,15 @@ class Site extends React.Component<Props, State> {
     const typing = (event.target as Element).closest?.(TYPING);
     if (typing && event.key !== "Escape") return;
     const at = Math.round(this.depth);
-    if (["Escape", "ArrowUp", "PageUp"].includes(event.key)) {
+    if (!this.getLayout().wide && event.key !== "Escape") {
+      // With the focus on the page as a whole, these would scroll nothing.
+      const plate = this.plate(at);
+      const face = plate?.querySelector(".face");
+      const whole = [plate, document.body].includes(event.target as HTMLElement);
+      if (!face || !whole || !(event.key in SCROLL_KEYS)) return;
+      event.preventDefault();
+      face.scrollTop += SCROLL_KEYS[event.key] * this.state.height;
+    } else if (["Escape", "ArrowUp", "PageUp"].includes(event.key)) {
       event.preventDefault();
       if (at) this.out(at - 1);
     } else if (["ArrowDown", "PageDown"].includes(event.key)) {
@@ -740,8 +800,9 @@ class Site extends React.Component<Props, State> {
   };
 
   render() {
-    const { stack, peeking, flying, current, height, hint } = this.state;
+    const { stack, peeking, flying, current, hint } = this.state;
     const layout = this.getLayout();
+    const { wide } = layout;
     const last = stack.length - 1 - (peeking ? 1 : 0);
     const at = clamp(Math.round(this.depth), 0, last);
     const page = stack[clamp(current, 0, last)];
@@ -762,7 +823,7 @@ class Site extends React.Component<Props, State> {
           className={`site ${flying ? "flying" : ""}`}
           style={{
             backgroundColor: colorOf(stack[0]),
-            touchAction: height < MIN_ZOOM_HEIGHT ? "pan-y" : "none",
+            touchAction: wide ? "none" : undefined,
           }}
           onPointerDown={this.pointerDown}
           onPointerMove={this.pointerMove}
@@ -776,15 +837,21 @@ class Site extends React.Component<Props, State> {
               index={index}
               radius={this.radius()}
               active={index === at && !flying}
+              stack={stack.slice(0, index + 1)}
+              onOut={this.out}
             />
           ))}
-          <Header page={page} />
-          <Footer
-            page={page}
-            stack={stack.slice(0, last + 1)}
-            at={at}
-            onOut={this.out}
-          />
+          {wide && (
+            <>
+              <Header page={page} />
+              <Footer
+                page={page}
+                stack={stack.slice(0, last + 1)}
+                at={at}
+                onOut={this.out}
+              />
+            </>
+          )}
         </div>
       </SiteContext.Provider>
     );
