@@ -248,14 +248,14 @@ describe("the downloads", () => {
     );
     expect(screen.queryByText("Your download has started")).toBeNull();
 
-    fireEvent.click(screen.getByText("Windows"));
-    expect(screen.getByText("Download for Windows")).toHaveAttribute(
+    fireEvent.click(screen.getByText("Linux"));
+    expect(screen.getByText("Download for Linux")).toHaveAttribute(
       "href",
-      fileOf("murmur", "windows")
+      fileOf("murmur", "linux")
     );
     expect(screen.getByText("Your download has started")).toBeInTheDocument();
     expect(
-      screen.getByText("Press More info, then Run anyway.")
+      screen.getByText(/allow it to run as a program/)
     ).toBeInTheDocument();
   });
 
@@ -313,7 +313,7 @@ describe("the downloads", () => {
     open("/projects/murmur");
     expect(
       screen.getByText(
-        "Murmur runs on Mac, Windows and Linux. Open this page on your computer to download it."
+        "Murmur runs on Mac and Linux. Open this page on your computer to download it."
       )
     ).toBeInTheDocument();
     const share = jest.fn().mockResolvedValue(undefined);

@@ -258,10 +258,6 @@ export const PROJECTS: Project[] = [
           size: "18 MB",
           needs: "macOS 11 or later and an Apple chip",
         },
-        windows: {
-          href: `${DOWNLOADS}/murmur-0.1.0/Murmur_0.1.0_x64-setup.exe`,
-          needs: "Windows 10 or later",
-        },
         linux: {
           href: `${DOWNLOADS}/murmur-0.1.0/Murmur_0.1.0_amd64.AppImage`,
           needs: "a 64-bit computer",
