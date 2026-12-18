@@ -133,8 +133,8 @@ const COMMANDS: Record<string, Command> = {
     if (!id) return error(`cat: no such file: ${path}`);
     const { kind, name, text = "" } = fileTree[id];
     if (kind === "folder") return error(`cat: ${name} is a folder`);
-    if (kind === "painting") {
-      return error(`That is a painting. Try: open "${name}"`);
+    if (kind === "painting" || kind === "photo") {
+      return error(`That is a ${kind}. Try: open "${name}"`);
     }
     return text.split("\n").map((line) => ({ text: line }));
   },
@@ -206,7 +206,7 @@ const COMMANDS: Record<string, Command> = {
     const { fileTree } = computer.state;
     const id = path && fileAt(fileTree, path, folder);
     if (!id || !target) return error("cp: say what, and where to");
-    const { kind, name, text, strokes } = fileTree[id];
+    const { kind, name, text, strokes, shot } = fileTree[id];
     if (kind === "folder") return error("cp: only files, sorry");
     const into = fileAt(fileTree, target, folder);
     const spot =
@@ -214,7 +214,7 @@ const COMMANDS: Record<string, Command> = {
         ? { folder: into, name }
         : spotAt(fileTree, target, folder);
     if (!spot) return error("cp: no such folder");
-    computer.make(spot.folder, { kind, name: spot.name, text, strokes });
+    computer.make(spot.folder, { kind, name: spot.name, text, strokes, shot });
   },
 
   tree: ({ state: { fileTree } }, _, folder) => {

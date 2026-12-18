@@ -89,6 +89,20 @@ class Sound {
     if (this.ready()) this.hiss(this.now, 0.018, 0.3, 2600);
   }
 
+  // A notification. One that wants you rings three times.
+  chime(loud: boolean) {
+    if (!this.ready()) return;
+    const at = this.now;
+    (loud ? [0, 0.16, 0.55, 0.71, 1.1, 1.26] : [0, 0.16]).forEach((after, i) =>
+      this.tone("sine", i % 2 ? 1318.5 : 987.8, at + after, 0.45, 0.2)
+    );
+  }
+
+  // The Camera taking a photo.
+  shutter() {
+    if (this.ready()) this.hiss(this.now, 0.09, 0.5, 2400);
+  }
+
   close() {
     this.context?.close();
     this.context = undefined;

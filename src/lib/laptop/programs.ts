@@ -10,7 +10,14 @@ export type ProgramId =
   | "mines"
   | "terminal"
   | "settings"
-  | "about";
+  | "about"
+  | "clock"
+  | "calc"
+  | "calendar"
+  | "weather"
+  | "camera"
+  | "photos"
+  | "cards";
 
 interface Program {
   name: string;
@@ -30,18 +37,69 @@ export const PROGRAMS: Record<ProgramId, Program> = {
   terminal: { name: "Terminal", width: 620, height: 380 },
   settings: { name: "Settings", width: 560, height: 450 },
   about: { name: "About This Laptop", width: 400, height: 344, fixed: true },
+  clock: { name: "Clock", width: 540, height: 410 },
+  calc: { name: "Calculator", width: 290, height: 440, fixed: true },
+  calendar: { name: "Calendar", width: 780, height: 500 },
+  weather: { name: "Weather", width: 640, height: 450 },
+  camera: { name: "Camera", width: 600, height: 470 },
+  photos: { name: "Photos", width: 680, height: 460 },
+  cards: { name: "Solitaire", width: 720, height: 510 },
 };
 
-export const DOCK: ProgramId[] = [
+// Every program, as All apps shows them. On a phone this is the home screen.
+export const ALL: ProgramId[] = [
   "files",
   "browser",
   "notes",
+  "calendar",
+  "clock",
+  "weather",
+  "calc",
+  "camera",
+  "photos",
+  "paint",
+  "beats",
+  "mines",
+  "cards",
+  "terminal",
+  "settings",
+];
+
+// What the dock keeps, until you change it. "apps" opens All apps.
+export type DockId = ProgramId | "apps";
+export const DOCK: DockId[] = [
+  "apps",
+  "files",
+  "browser",
+  "notes",
+  "calendar",
+  "clock",
+  "weather",
   "paint",
   "beats",
   "mines",
   "terminal",
   "settings",
 ];
+
+// Other words that find a program in Search and All apps.
+export const WORDS: Partial<Record<ProgramId, string>> = {
+  files: "folders documents finder",
+  browser: "web internet wikipedia website",
+  notes: "text write writing",
+  calendar: "events dates holidays day month schedule",
+  clock: "time alarm timer stopwatch world",
+  weather: "forecast rain snow fog wind sun temperature",
+  calc: "calculator sum maths math numbers add",
+  camera: "photo selfie picture webcam",
+  photos: "pictures images gallery slideshow",
+  paint: "draw drawing art picture",
+  beats: "music drums sound",
+  mines: "game minesweeper",
+  cards: "game cards klondike patience solitaire",
+  terminal: "command shell console",
+  settings: "preferences wallpaper volume",
+};
 
 export const isProgram = (name: string): name is ProgramId => name in PROGRAMS;
 

@@ -1,4 +1,5 @@
 import { ICEBERG } from "../../data/iceberg";
+import type { Sky } from "./sky";
 
 export type Point = [number, number];
 
@@ -13,13 +14,29 @@ export interface Stroke {
   points: Point[];
 }
 
+// The looks of the Camera, which stay with each photo.
+export type Look = "natural" | "mono" | "warm" | "cool" | "poster";
+
+// A photo: what the camera saw, or the picture of St. John's it stood in for.
+export interface Shot {
+  look: Look;
+  // When it was taken.
+  at: number;
+  // A JPEG, as a data address.
+  src?: string;
+  from?: "row" | "hill";
+  sky?: Sky;
+  sun?: number;
+}
+
 export interface LaptopFile {
-  kind: "folder" | "note" | "painting";
+  kind: "folder" | "note" | "painting" | "photo";
   name: string;
   // The folder it is in. Home and the Trash are not in any.
   in?: string;
   text?: string;
   strokes?: Stroke[];
+  shot?: Shot;
   // Where you put it on the desktop. Until then it lines up with the others.
   x?: number;
   y?: number;

@@ -1,3 +1,16 @@
+import { CalendarEvent, eventsOn } from "./calendar";
+import { CardsGame, deal } from "./cards";
+import { FIRST_CALCULATOR, Calculator } from "./calculator";
+import {
+  Alarm,
+  FIRST_CITIES,
+  lengthName,
+  minutesOf,
+  pad,
+  Stopwatch,
+  timeOf,
+  Timer,
+} from "./clock";
 import {
   allOf,
   Files,
@@ -7,12 +20,17 @@ import {
   isPlace,
   isWithin,
   LaptopFile,
+  Look,
   NEW_PAINTING,
+  Shot,
   Stroke,
 } from "./files";
 import { dig, mark, MinesGame, newGame } from "./mines";
 import { clamp, px } from "./numbers";
 import {
+  DOCK,
+  DockId,
+  isProgram,
   MENU_BAR,
   openingBox,
   Part,
@@ -24,6 +42,8 @@ import {
 import { forget, load, save } from "./saved";
 import Sound, { SILENCE, STEPS, TUNE } from "./Sound";
 import { Box, Stand, standIn } from "./stand";
+import { Day, dayOf, minuteOf } from "./time";
+import { fetchForecast, Forecast } from "./weather";
 import { WebPage } from "./web";
 
 export type Power = "locked" | "on" | "sleep" | "off" | "starting";
@@ -58,6 +78,32 @@ export interface Line {
 
 export type Tool = Exclude<Stroke["kind"], "clear"> | "eraser";
 
+export type ClockTab = "world" | "alarms" | "timer" | "stopwatch";
+
+// What only the visitor turns on and off, in Control Centre.
+export interface Controls {
+  wifi: boolean;
+  focus: boolean;
+  night: boolean;
+  // From 0.3 to 1.
+  bright: number;
+}
+
+// Something a program tells you, at the top right of the screen.
+export interface Notice {
+  id: string;
+  app: ProgramId | "laptop";
+  title: string;
+  text: string;
+  // It stays until you answer it.
+  stay?: boolean;
+  // Even Do Not Disturb lets it through, and it rings longer.
+  loud?: boolean;
+  // It makes no sound.
+  mute?: boolean;
+  actions?: { name: string; act?: () => void }[];
+}
+
 interface Programs {
   files: { folder: string };
   browser: { pages: WebPage[]; at: number };
@@ -66,6 +112,19 @@ interface Programs {
   beats: { playing: boolean; speed: number; rows: boolean[][] };
   mines: MinesGame;
   terminal: { folder: string; lines: Line[]; typed: string[] };
+  clock: {
+    tab: ClockTab;
+    cities: string[];
+    alarms: Alarm[];
+    timer: Timer;
+    stopwatch: Stopwatch;
+  };
+  calc: Calculator;
+  // How many months from this one it shows, and the day you picked.
+  calendar: { at: number; picked?: Day };
+  camera: { look: Look; wait: boolean };
+  photos: { open?: string; showing: boolean };
+  cards: CardsGame;
 }
 
 export interface ComputerState extends Programs {
@@ -75,8 +134,19 @@ export interface ComputerState extends Programs {
   now: Date;
   // On top of everything else.
   menu?: { x: number; y: number; items: MenuItem[] };
-  popover?: "month" | "volume";
+  popover?: "month" | "volume" | "controls";
   message?: string;
+  // Search, with what you typed in it.
+  search?: string;
+  allApps: boolean;
+  // Every window side by side.
+  spread: boolean;
+  notices: Notice[];
+  banners: Notice[];
+  controls: Controls;
+  // The weather from Open-Meteo, and whether it could not be reached.
+  forecast?: Forecast;
+  noForecast?: boolean;
   // The file you pressed, and the one you are naming.
   selected?: string;
   naming?: string;
@@ -88,6 +158,9 @@ export interface ComputerState extends Programs {
   clicks: boolean;
   volume: number;
   best?: number;
+  dock: DockId[];
+  widgets: boolean;
+  events: CalendarEvent[];
 }
 
 // The battery of the visitor's own computer, where the browser tells.
@@ -116,12 +189,19 @@ const KEPT = [
   "volume",
   "best",
   "beats",
+  "dock",
+  "widgets",
+  "events",
+  "clock",
 ] as const;
 // How long a window takes to go back into the dock.
 const CLOSING = 190;
 
+const MINUTE = 60 * 1000;
+
 const firstState = (stand: Stand): ComputerState => {
-  const { files, beat, ...settings } = load();
+  const { files, beat, dock, events, cities, alarms, ...settings } = load();
+  const isList = (list: unknown) => Array.isArray(list);
   return {
     power: "locked",
     fileTree: files || firstFiles(!stand.wide),
@@ -131,7 +211,17 @@ const firstState = (stand: Stand): ComputerState => {
     hours24: false,
     clicks: false,
     volume: 0.6,
+    widgets: true,
     ...settings,
+    dock: isList(dock)
+      ? (dock as DockId[]).filter((id) => id === "apps" || isProgram(id))
+      : DOCK,
+    events: isList(events) ? (events as CalendarEvent[]) : [],
+    allApps: false,
+    spread: false,
+    notices: [],
+    banners: [],
+    controls: { wifi: true, focus: false, night: false, bright: 1 },
     files: { folder: "home" },
     browser: { pages: [{ kind: "start" }], at: 0 },
     notes: { open: "welcome" },
@@ -148,6 +238,20 @@ const firstState = (stand: Stand): ComputerState => {
       ],
       typed: [],
     },
+    clock: {
+      tab: "world",
+      cities: isList(cities) ? (cities as string[]) : FIRST_CITIES,
+      alarms: isList(alarms)
+        ? (alarms as Alarm[])
+        : [{ id: "a0", hour: 7, minute: 30, on: false, name: "Wake up" }],
+      timer: { length: 5 * MINUTE, left: 5 * MINUTE, end: 0, running: false },
+      stopwatch: { running: false, from: 0, ran: 0, laps: [] },
+    },
+    calc: FIRST_CALCULATOR,
+    calendar: { at: 0 },
+    camera: { look: "natural", wait: false },
+    photos: { showing: false },
+    cards: deal(),
   };
 };
 
@@ -177,6 +281,13 @@ class Computer {
   private saveTimer = 0;
   private beat = 0;
   private full = false;
+  // For ids, and the minute the clock last looked at.
+  private count = 0;
+  private minute?: number;
+  // Somebody is sitting at it. Only then does it chime.
+  private present = false;
+  private welcomed = false;
+  private askedForWeather = 0;
 
   constructor(stand = standIn(window.innerWidth, window.innerHeight)) {
     this.stand = stand;
@@ -233,6 +344,11 @@ class Computer {
       volume: state.volume,
       best: state.best,
       beat: { speed, rows },
+      dock: state.dock,
+      widgets: state.widgets,
+      events: state.events,
+      cities: state.clock.cities,
+      alarms: state.clock.alarms,
     });
     if (!kept && !this.full && state.power === "on") {
       this.say("Your browser can’t keep this. It is gone once you reload.");
@@ -246,6 +362,8 @@ class Computer {
       const now = new Date();
       if (now.getMinutes() !== this.state.now.getMinutes()) this.set({ now });
     }, 2000);
+    // Timers, alarms and events keep going while it is on.
+    const jobs = window.setInterval(this.tick, 500);
 
     type BatteryNavigator = Navigator & { getBattery?: () => Promise<Battery> };
     (window.navigator as BatteryNavigator).getBattery?.().then(
@@ -268,6 +386,7 @@ class Computer {
       window.removeEventListener("pagehide", keep);
       document.removeEventListener("visibilitychange", hush);
       window.clearInterval(clock);
+      window.clearInterval(jobs);
       window.clearInterval(this.beat);
       [this.messageTimer, this.startTimer, ...Array.from(this.timers)].forEach(
         (timer) => window.clearTimeout(timer)
@@ -357,6 +476,9 @@ class Computer {
     if (isWithin(fileTree, id, notes.open)) {
       this.put("notes", { open: undefined });
     }
+    if (isWithin(fileTree, id, this.state.photos.open)) {
+      this.put("photos", { open: undefined, showing: false });
+    }
   }
 
   putBack(id: string) {
@@ -398,12 +520,33 @@ class Computer {
     }
     if (file.kind === "folder") this.put("files", { folder: id });
     else if (file.kind === "note") this.put("notes", { open: id });
-    else this.put("paint", { open: id });
+    else if (file.kind === "photo") {
+      this.put("photos", { open: id, showing: false });
+    } else this.put("paint", { open: id });
     this.start(
-      { folder: "files", note: "notes", painting: "paint" }[
-        file.kind
-      ] as ProgramId
+      (
+        {
+          folder: "files",
+          note: "notes",
+          painting: "paint",
+          photo: "photos",
+        } as const
+      )[file.kind]
     );
+  }
+
+  // A photo from the Camera goes to Pictures.
+  takePhoto(shot: Omit<Shot, "at">) {
+    const { fileTree } = this.state;
+    const count = Object.values(fileTree).filter(
+      ({ kind }) => kind === "photo"
+    ).length;
+    if (this.present) this.sound.shutter();
+    return this.make("pictures", {
+      kind: "photo",
+      name: `Photo ${count + 1}`,
+      shot: { ...shot, at: Date.now() },
+    });
   }
 
   newNote(folder = "documents") {
@@ -482,6 +625,7 @@ class Computer {
   private doorOf(id: ProgramId) {
     const door =
       this.screen?.querySelector(`[data-dock="${id}"]`) ||
+      this.screen?.querySelector('[data-dock="apps"]') ||
       this.screen?.querySelector('[data-dock="settings"]');
     if (!door) return undefined;
     const { left, top, width, height } = door.getBoundingClientRect();
@@ -490,7 +634,13 @@ class Computer {
 
   // Opens a program, or brings it to the front.
   start(id: ProgramId) {
-    this.set({ menu: undefined });
+    this.set({
+      menu: undefined,
+      popover: undefined,
+      allApps: false,
+      search: undefined,
+      spread: false,
+    });
     if (id === "paint" && !this.state.paint.open) {
       this.put("paint", { open: this.blankPainting() });
     }
@@ -748,8 +898,297 @@ class Computer {
     );
   }
 
+  // And whatever else lies over the desktop: Search, All apps, or the windows spread out.
   closeMenus() {
-    this.set({ menu: undefined, popover: undefined });
+    this.set({
+      menu: undefined,
+      popover: undefined,
+      search: undefined,
+      allApps: false,
+      spread: false,
+    });
+  }
+
+  // And goes back to what was in front.
+  uncover() {
+    this.closeMenus();
+    this.later(() => this.focusFirst(), 0);
+  }
+
+  get covered() {
+    const { menu, popover, search, allApps, spread } = this.state;
+    return !!(menu || popover || search !== undefined || allApps || spread);
+  }
+
+  // Opens Search, with what you have typed so far.
+  find(typed = "") {
+    this.set({
+      search: typed,
+      allApps: false,
+      menu: undefined,
+      popover: undefined,
+      spread: false,
+    });
+    this.later(() => {
+      const input =
+        this.screen?.querySelector<HTMLInputElement>(".os-search input");
+      input?.focus({ preventScroll: true });
+      input?.setSelectionRange(input.value.length, input.value.length);
+    }, 0);
+  }
+
+  showAllApps(on: boolean) {
+    this.set({
+      allApps: on,
+      search: undefined,
+      menu: undefined,
+      popover: undefined,
+      spread: false,
+    });
+    if (!on) this.later(() => this.focusFirst(), 0);
+  }
+
+  // Every window side by side, or back where they were.
+  spreadOut(on: boolean) {
+    const some = this.state.windows.some(({ away, closing }) => !away && !closing);
+    this.set({
+      spread: on && some,
+      menu: undefined,
+      popover: undefined,
+      allApps: false,
+      search: undefined,
+    });
+    if (!on) this.later(() => this.focusFirst(), 0);
+  }
+
+  // Keeps a program in the dock, or takes it out.
+  keep(id: ProgramId, on: boolean) {
+    const { dock } = this.state;
+    this.set({
+      dock: on ? [...dock, id] : dock.filter((other) => other !== id),
+    });
+  }
+
+  control(change: Partial<Controls>) {
+    this.set({ controls: { ...this.state.controls, ...change } });
+  }
+
+  // ---- Notifications ----
+
+  notify(
+    app: Notice["app"],
+    title: string,
+    text: string,
+    more: Partial<Notice> = {}
+  ) {
+    this.count++;
+    const notice: Notice = { id: `n${this.count}`, app, title, text, ...more };
+    const { notices, banners, controls } = this.state;
+    const quiet = controls.focus && !notice.loud;
+    this.set({
+      notices: [notice, ...notices].slice(0, 30),
+      banners: quiet
+        ? banners
+        : [notice, ...banners.filter(({ stay }) => stay)].slice(0, 3),
+    });
+    if (!notice.stay) this.later(() => this.dismiss(notice.id), 6500);
+    if (!quiet && !notice.mute && this.present) this.sound.chime(!!notice.loud);
+    return notice.id;
+  }
+
+  dismiss(id: string) {
+    const { banners } = this.state;
+    if (banners.some((notice) => notice.id === id)) {
+      this.set({ banners: banners.filter((notice) => notice.id !== id) });
+    }
+  }
+
+  // What the clock and the calendar keep doing, twice a second.
+  private tick = () => {
+    if (this.state.power !== "on") return;
+    const { timer } = this.state.clock;
+    if (timer.running && Date.now() >= timer.end) {
+      this.put("clock", {
+        timer: { ...timer, running: false, end: 0, left: timer.length },
+      });
+      this.notify(
+        "clock",
+        "Timer",
+        `Your ${lengthName(timer.length)} timer is done.`,
+        {
+          stay: true,
+          loud: true,
+          actions: [{ name: "Again", act: () => this.timer("go") }, { name: "Done" }],
+        }
+      );
+    }
+
+    const now = new Date();
+    const minute = minuteOf(now);
+    if (this.minute === undefined) this.minute = minute;
+    if (minute === this.minute) return;
+    this.minute = minute;
+
+    const { hours24, events } = this.state;
+    const { alarms } = this.state.clock;
+    const ringing = alarms.filter(
+      (alarm) => alarm.on && alarm.hour * 60 + alarm.minute === minute
+    );
+    ringing.forEach((alarm) =>
+      this.notify(
+        "clock",
+        alarm.name || "Alarm",
+        timeOf(`${pad(alarm.hour)}:${pad(alarm.minute)}`, hours24),
+        {
+          stay: true,
+          loud: true,
+          actions: [
+            { name: "Snooze", act: () => this.snooze(alarm) },
+            { name: "Stop" },
+          ],
+        }
+      )
+    );
+    if (ringing.some(({ once }) => once)) {
+      this.put("clock", {
+        alarms: this.state.clock.alarms.filter(
+          (alarm) => !(alarm.once && ringing.includes(alarm))
+        ),
+      });
+    }
+
+    eventsOn(events, dayOf(now))
+      .filter(({ time }) => time && minutesOf(time) === minute)
+      .forEach(({ name, time }) =>
+        this.notify("calendar", name, `Starting now, at ${timeOf(time, hours24)}`)
+      );
+  };
+
+  // ---- Clock ----
+
+  private id(start: string) {
+    this.count++;
+    return `${start}${Date.now().toString(36)}${this.count}`;
+  }
+
+  snooze(alarm: Alarm) {
+    const later = (alarm.hour * 60 + alarm.minute + 9) % 1440;
+    this.put("clock", {
+      alarms: [
+        ...this.state.clock.alarms,
+        {
+          id: this.id("a"),
+          hour: Math.floor(later / 60),
+          minute: later % 60,
+          on: true,
+          name: `${alarm.name || "Alarm"}, snoozed`,
+          once: true,
+        },
+      ],
+    });
+  }
+
+  addAlarm(hour: number, minute: number, name: string) {
+    const alarms = [
+      ...this.state.clock.alarms,
+      { id: this.id("a"), hour, minute, on: true, name: name.trim() },
+    ].sort((a, b) => a.hour * 60 + a.minute - b.hour * 60 - b.minute);
+    this.put("clock", { alarms });
+  }
+
+  changeAlarm(id: string, change: Partial<Alarm> | null) {
+    const { alarms } = this.state.clock;
+    this.put("clock", {
+      alarms: change
+        ? alarms.map((alarm) => (alarm.id === id ? { ...alarm, ...change } : alarm))
+        : alarms.filter((alarm) => alarm.id !== id),
+    });
+  }
+
+  timer(what: "go" | "pause" | "reset" | "add" | "set", length = 0) {
+    const { timer } = this.state.clock;
+    const now = Date.now();
+    const changes: Record<typeof what, () => Partial<Timer>> = {
+      go: () => ({
+        running: true,
+        end: now + (timer.running ? timer.end - now : timer.left),
+      }),
+      pause: () => ({
+        running: false,
+        left: Math.max(0, timer.end - now),
+        end: 0,
+      }),
+      reset: () => ({ running: false, left: timer.length, end: 0 }),
+      add: () =>
+        timer.running
+          ? { end: timer.end + MINUTE }
+          : {
+              left: timer.left + MINUTE,
+              length:
+                timer.left === timer.length ? timer.length + MINUTE : timer.length,
+            },
+      set: () => ({ length, left: length, running: false, end: 0 }),
+    };
+    this.put("clock", { timer: { ...timer, ...changes[what]() } });
+  }
+
+  stopwatch(what: "go" | "stop" | "lap" | "reset") {
+    const { stopwatch: watch } = this.state.clock;
+    const now = Date.now();
+    const ran = watch.ran + (watch.running ? now - watch.from : 0);
+    const changes: Record<typeof what, Stopwatch> = {
+      go: { ...watch, running: true, from: now },
+      stop: { ...watch, running: false, ran },
+      lap: { ...watch, laps: [ran, ...watch.laps] },
+      reset: { running: false, ran: 0, from: 0, laps: [] },
+    };
+    this.put("clock", { stopwatch: changes[what] });
+  }
+
+  // ---- Calendar ----
+
+  addEvent(day: Day, name: string, time: string) {
+    const event = {
+      id: this.id("e"),
+      ...day,
+      name: name.trim() || "New event",
+      time,
+    };
+    this.set({ events: [...this.state.events, event] });
+    return event.id;
+  }
+
+  dropEvent(id: string) {
+    this.set({ events: this.state.events.filter((event) => event.id !== id) });
+  }
+
+  // ---- Solitaire ----
+
+  // Tells whether the cards moved.
+  playCards(next: CardsGame | undefined) {
+    const { cards } = this.state;
+    if (!next || next === cards) return false;
+    this.set({ cards: next });
+    if (next.won && !cards.won) {
+      this.notify("cards", "You won", `Every card is home, in ${next.moves} moves.`);
+    }
+    return true;
+  }
+
+  // ---- Weather ----
+
+  // Asks Open-Meteo, unless it answered in the last half hour.
+  getWeather() {
+    const { forecast } = this.state;
+    const now = Date.now();
+    if (forecast && now - forecast.at < 30 * MINUTE) return;
+    if (now - this.askedForWeather < MINUTE) return;
+    if (typeof window.fetch !== "function") return;
+    this.askedForWeather = now;
+    fetchForecast().then(
+      (next) => this.set({ forecast: next, noForecast: false }),
+      () => this.set({ noForecast: true })
+    );
   }
 
   // ---- Power ----
@@ -774,7 +1213,14 @@ class Computer {
   private switchOff() {
     this.stopBeat();
     this.closeMenus();
-    this.set({ windows: [], power: "off" });
+    this.set({
+      windows: [],
+      power: "off",
+      search: undefined,
+      allApps: false,
+      spread: false,
+      banners: [],
+    });
   }
 
   private startUp() {
@@ -790,7 +1236,14 @@ class Computer {
   }
 
   lock() {
-    this.set({ power: "locked" });
+    this.set({
+      power: "locked",
+      menu: undefined,
+      popover: undefined,
+      search: undefined,
+      allApps: false,
+      spread: false,
+    });
     this.later(() => this.screen?.focus({ preventScroll: true }), 0);
   }
 
@@ -798,10 +1251,24 @@ class Computer {
     if (this.state.power !== "locked") return;
     this.set({ power: "on" });
     this.later(() => this.focusFirst(), 0);
+    // A tip the first time somebody signs in.
+    if (this.welcomed) return;
+    this.welcomed = true;
+    this.later(
+      () =>
+        this.notify(
+          "laptop",
+          "Welcome",
+          "Search with the magnifier at the top, or just start typing on the desktop."
+        ),
+      1400
+    );
   }
 
   // Somebody sat down at it.
   arrive() {
+    this.present = true;
+    this.getWeather();
     const { power } = this.state;
     if (power === "off") this.later(() => this.startUp(), 250);
     if (power === "sleep") this.set({ power: "locked" });
@@ -813,6 +1280,7 @@ class Computer {
 
   // And stood up again.
   depart() {
+    this.present = false;
     this.stopBeat();
     window.speechSynthesis?.cancel();
     this.closeMenus();

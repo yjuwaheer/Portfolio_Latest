@@ -406,18 +406,23 @@ class Room extends React.Component<Props, State> {
     }
     if (event.defaultPrevented) return;
 
-    const { power, menu, popover } = computer.state;
+    const { power, search, allApps } = computer.state;
     if (key === "Escape") {
       event.preventDefault();
-      if (!menu && !popover) return this.leave();
-      computer.closeMenus();
-      computer.focusFirst();
-      return;
+      if (!computer.covered) return this.leave();
+      return computer.uncover();
     }
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (power === "locked" && key !== "Tab") {
       event.preventDefault();
       return computer.unlock();
+    }
+    // Typing on the desktop itself opens Search.
+    const onDesktop = document.activeElement === this.screen.current;
+    const typing = key.length === 1 && /\S/.test(key);
+    if (power === "on" && onDesktop && typing && search === undefined && !allApps) {
+      event.preventDefault();
+      return computer.find(key);
     }
     const note = NOTE_KEYS.indexOf(key.toLowerCase());
     const playing = computer.first()?.id === "beats" && key.length === 1;

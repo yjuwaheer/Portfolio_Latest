@@ -219,10 +219,11 @@ test("the thumbnails open the screens of a phone", () => {
   open("/projects/recipe");
   const [thumbnails] = screen.getAllByRole("group", { name: "Screens" });
   fireEvent.click(within(thumbnails).getByText("Search"));
-  fireEvent.change(screen.getByLabelText("Search for Recipe"), {
-    target: { value: "chicken" },
-  });
-  fireEvent.click(screen.getByLabelText("Search"));
+  const search = screen.getByLabelText("Search for Recipe");
+  fireEvent.change(search, { target: { value: "chicken" } });
+  // The laptop on the home page has a Search of its own.
+  const form = search.closest("form") as HTMLElement;
+  fireEvent.click(within(form).getByLabelText("Search"));
   expect(screen.getByText("Chicken Paprikash")).toBeInTheDocument();
   expect(screen.queryByText("Fish Tikka Kebab Recipe")).toBeNull();
 });

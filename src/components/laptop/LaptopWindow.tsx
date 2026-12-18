@@ -3,12 +3,19 @@ import React from "react";
 import AboutProgram from "./programs/AboutProgram";
 import BeatsProgram from "./programs/BeatsProgram";
 import BrowserProgram from "./programs/BrowserProgram";
+import CalculatorProgram from "./programs/CalculatorProgram";
+import CalendarProgram from "./programs/CalendarProgram";
+import CameraProgram from "./programs/CameraProgram";
+import CardsProgram from "./programs/CardsProgram";
+import ClockProgram from "./programs/ClockProgram";
 import FilesProgram from "./programs/FilesProgram";
 import MinesProgram from "./programs/MinesProgram";
 import NotesProgram from "./programs/NotesProgram";
 import PaintProgram from "./programs/PaintProgram";
+import PhotosProgram from "./programs/PhotosProgram";
 import SettingsProgram from "./programs/SettingsProgram";
 import TerminalProgram from "./programs/TerminalProgram";
+import WeatherProgram from "./programs/WeatherProgram";
 // Context
 import { useScreen } from "../../contexts/LaptopContext";
 // Lib
@@ -31,7 +38,21 @@ const INSIDE: Record<ProgramId, () => JSX.Element> = {
   terminal: TerminalProgram,
   settings: SettingsProgram,
   about: AboutProgram,
+  clock: ClockProgram,
+  calc: CalculatorProgram,
+  calendar: CalendarProgram,
+  weather: WeatherProgram,
+  camera: CameraProgram,
+  photos: PhotosProgram,
+  cards: CardsProgram,
 };
+
+// Where a window goes when every window is shown side by side, and how small.
+export interface Fan {
+  x: number;
+  y: number;
+  scale: number;
+}
 
 interface DotProps {
   kind: "close" | "away" | "fill";
@@ -62,7 +83,7 @@ const PLUS = "M5 2v6M2 5h6";
 const CROSS = "M2.5 2.5l5 5M7.5 2.5l-5 5";
 
 // A program, in a window of its own. On a phone it fills the screen.
-const LaptopWindow = ({ open }: { open: OpenWindow }) => {
+const LaptopWindow = ({ open, fan }: { open: OpenWindow; fan?: Fan }) => {
   const { computer, state, wide, width, height, small } = useScreen();
   const { id, away, opening, closing, door, before, order } = open;
   const { name, fixed } = PROGRAMS[id];
@@ -110,6 +131,9 @@ const LaptopWindow = ({ open }: { open: OpenWindow }) => {
           width: px(place.width),
           height: px(place.height),
           zIndex: order,
+          transform: fan
+            ? `translate(${px(fan.x)}, ${px(fan.y)}) scale(${fan.scale})`
+            : undefined,
           "--door-x": px(door ? door.x - place.x - place.width / 2 : 0),
           "--door-y": px(
             door ? door.y - place.y - place.height / 2 : place.height / 2
@@ -155,9 +179,22 @@ const LaptopWindow = ({ open }: { open: OpenWindow }) => {
         </span>
         <h2>{title}</h2>
       </div>
-      <div className="os-window-body">
+      <div className="os-window-body" inert={fan ? "" : undefined}>
         <Inside />
       </div>
+      {fan && (
+        <button
+          type="button"
+          className="os-window-pick"
+          aria-label={`Go to ${title}`}
+          onClick={() => {
+            computer.spreadOut(false);
+            computer.start(id);
+          }}
+        >
+          <span style={{ fontSize: px(15 / fan.scale) }}>{title}</span>
+        </button>
+      )}
       {wide && !fixed && (
         <span
           aria-hidden="true"

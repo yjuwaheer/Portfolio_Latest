@@ -1,4 +1,7 @@
+import type { CalendarEvent } from "./calendar";
+import type { Alarm } from "./clock";
 import { Files, isPlace } from "./files";
+import type { DockId } from "./programs";
 
 // What the laptop keeps in the visitor's own browser, and nowhere else.
 export interface Saved {
@@ -11,6 +14,12 @@ export interface Saved {
   // The fastest game of Mines, in seconds.
   best?: number;
   beat: { speed: number; rows: boolean[][] };
+  dock?: DockId[];
+  widgets?: boolean;
+  events?: CalendarEvent[];
+  // The cities on the world clock.
+  cities?: string[];
+  alarms?: Alarm[];
 }
 
 const KEY = "laptop";

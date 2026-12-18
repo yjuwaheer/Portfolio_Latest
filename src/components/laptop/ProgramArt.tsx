@@ -1,6 +1,7 @@
 import React from "react";
 // Lib
 import { ProgramId } from "../../lib/laptop/programs";
+import { dayOf } from "../../lib/laptop/time";
 
 const INK = "#17151F";
 // A square with sides that bulge a little.
@@ -12,7 +13,29 @@ const PADS = [
   ["#F07F3C", "#4A4563", "#8F7BE8"],
 ];
 
-type ArtId = Exclude<ProgramId, "about"> | "trash";
+export type ArtId = Exclude<ProgramId, "about"> | "trash" | "apps";
+
+// The dots of All apps.
+const DOTS = [
+  ["#F08BB0", 20, 20],
+  ["#46B8C4", 32, 20],
+  ["#F6CE4E", 44, 20],
+  ["#7DB84A", 20, 32],
+  ["#2D5BE3", 32, 32],
+  ["#F07F3C", 44, 32],
+  ["#8F7BE8", 20, 44],
+  ["#E0402F", 32, 44],
+  ["#17151F", 44, 44],
+] as const;
+
+const PETALS = ["#F6CE4E", "#F07F3C", "#E0402F", "#8F7BE8", "#46B8C4", "#7DB84A"];
+
+// The Calendar shows the day it is in St. John's.
+const Today = () => (
+  <text x={32} y={50} textAnchor="middle" fontSize={25} fontWeight={800} fill={INK}>
+    {dayOf(new Date()).day}
+  </text>
+);
 
 // The color of each tile, and what is on it.
 const ART: Record<ArtId, [string, JSX.Element]> = {
@@ -104,6 +127,123 @@ const ART: Record<ArtId, [string, JSX.Element]> = {
       <circle cx={40} cy={22} r={5} fill={INK} />
       <circle cx={24} cy={33} r={5} fill={INK} />
       <circle cx={36} cy={44} r={5} fill={INK} />
+    </>,
+  ],
+  apps: [
+    "#E4E3EC",
+    <g>
+      {DOTS.map(([color, x, y]) => (
+        <circle key={`${x}.${y}`} cx={x} cy={y} r={4.6} fill={color} />
+      ))}
+    </g>,
+  ],
+  clock: [
+    INK,
+    <>
+      <circle cx={32} cy={32} r={21} fill="#FFFFFF" />
+      <path
+        d="M32 18v14l9 6"
+        fill="none"
+        stroke={INK}
+        strokeWidth={4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx={32} cy={32} r={2.8} fill="#E0402F" />
+    </>,
+  ],
+  calc: [
+    "#F07F3C",
+    <>
+      <rect x={15} y={13} width={34} height={11} rx={3} fill="#FFFFFF" />
+      {(
+        [
+          [15, 28, "#FFE3CF"],
+          [33, 28, "#FFE3CF"],
+          [15, 40, "#FFE3CF"],
+          [33, 40, INK],
+        ] as const
+      ).map(([x, y, color]) => (
+        <rect key={`${x}.${y}`} x={x} y={y} width={16} height={10} rx={3} fill={color} />
+      ))}
+    </>,
+  ],
+  calendar: [
+    "#FFFFFF",
+    <>
+      <path d="M32 2C14 2 5.5 7 3.2 21h57.6C58.5 7 50 2 32 2z" fill="#E0402F" />
+      <Today />
+    </>,
+  ],
+  weather: [
+    "#5AA9E6",
+    <>
+      <circle cx={25} cy={25} r={10} fill="#F6CE4E" />
+      <path
+        d="M22 47h21a8 8 0 0 0 1-15.9 11 11 0 0 0-20.8 2.4A6.8 6.8 0 0 0 22 47z"
+        fill="#FFFFFF"
+      />
+    </>,
+  ],
+  camera: [
+    "#4A4563",
+    <>
+      <path d="M24 21l3-5h10l3 5" fill="#FFFFFF" />
+      <rect x={12} y={20} width={40} height={28} rx={7} fill="#FFFFFF" />
+      <circle cx={32} cy={34} r={9} fill="#4A4563" />
+      <circle cx={32} cy={34} r={4.5} fill="#8F7BE8" />
+    </>,
+  ],
+  photos: [
+    "#FFFFFF",
+    <g>
+      {PETALS.map((color, index) => (
+        <ellipse
+          key={color}
+          cx={32}
+          cy={20}
+          rx={7}
+          ry={12}
+          fill={color}
+          opacity={0.9}
+          transform={`rotate(${index * 60} 32 32)`}
+        />
+      ))}
+    </g>,
+  ],
+  cards: [
+    "#2E6B4A",
+    <>
+      <rect
+        x={15}
+        y={15}
+        width={22}
+        height={30}
+        rx={3}
+        fill="#2449D8"
+        stroke="#FFFFFF"
+        strokeWidth={2}
+        transform="rotate(-12 26 30)"
+      />
+      <rect
+        x={27}
+        y={18}
+        width={22}
+        height={30}
+        rx={3}
+        fill="#FFFFFF"
+        transform="rotate(9 38 33)"
+      />
+      <text
+        x={38}
+        y={39}
+        textAnchor="middle"
+        fontSize={16}
+        fill="#C22B1C"
+        transform="rotate(9 38 33)"
+      >
+        ♥
+      </text>
     </>,
   ],
   trash: [

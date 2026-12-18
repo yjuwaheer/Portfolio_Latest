@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 // Components
-import Painting from "../Painting";
+import { PictureArt } from "../PhotoArt";
 import Scene from "../Scene";
 // Context
 import { useScreen } from "../../../contexts/LaptopContext";
 // Lib
-import { allOf } from "../../../lib/laptop/files";
+import { isWithin } from "../../../lib/laptop/files";
 import { skyAt, sunShareAt } from "../../../lib/laptop/sky";
 
 const COLORS = [
@@ -36,7 +36,9 @@ const Wallpaper = ({ id, name, children }: WallpaperProps) => {
   );
 };
 
-const Switch = ({ name, id }: { name: string; id: "hours24" | "clicks" }) => {
+type SwitchId = "hours24" | "clicks" | "widgets";
+
+const Switch = ({ name, id }: { name: string; id: SwitchId }) => {
   const { computer, state } = useScreen();
 
   return (
@@ -57,6 +59,12 @@ const SettingsProgram = () => {
   const { fileTree, now, volume } = state;
   const [asking, setAsking] = useState(false);
   const light = { sky: skyAt(now), sun: sunShareAt(now) };
+  // Paintings and photos, as long as they are not in the Trash.
+  const pictures = Object.keys(fileTree).filter(
+    (id) =>
+      (fileTree[id].kind === "painting" || fileTree[id].kind === "photo") &&
+      !isWithin(fileTree, "trash", id)
+  );
 
   return (
     <div className="os-settings" tabIndex={0}>
@@ -68,9 +76,9 @@ const SettingsProgram = () => {
         <Wallpaper id="hill" name="Signal Hill">
           <Scene from="hill" {...light} />
         </Wallpaper>
-        {allOf(fileTree, "painting").map((id) => (
+        {pictures.map((id) => (
           <Wallpaper key={id} id={id} name={fileTree[id].name}>
-            <Painting strokes={fileTree[id].strokes} fill />
+            <PictureArt file={fileTree[id]} />
           </Wallpaper>
         ))}
         {COLORS.map(([name, color]) => (
@@ -100,6 +108,9 @@ const SettingsProgram = () => {
           }
         />
       </label>
+
+      <h3>Desktop</h3>
+      <Switch name="Widgets on the desktop" id="widgets" />
 
       <h3>Start over</h3>
       <p>

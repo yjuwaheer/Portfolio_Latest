@@ -25,7 +25,7 @@ const Battery = ({ level }: { level: number }) => {
 // The bar at the top of the screen.
 const MenuBar = () => {
   const { computer, state, wide } = useScreen();
-  const { popover, volume, now, hours24 } = state;
+  const { popover, volume, now, hours24, search, controls } = state;
   const first = computer.first();
   const time = clockOf(now, hours24);
   const date = inStJohns(now, {
@@ -36,8 +36,25 @@ const MenuBar = () => {
 
   const openUnder = (event: React.MouseEvent, items: MenuItem[]) =>
     computer.openMenu(event, items, event.currentTarget);
-  const toggle = (name: "month" | "volume") =>
-    computer.set({ popover: popover === name ? undefined : name });
+  const toggle = (name: "month" | "volume" | "controls") =>
+    computer.set({
+      popover: popover === name ? undefined : name,
+      search: undefined,
+      allApps: false,
+    });
+
+  const finder = (
+    <button
+      type="button"
+      aria-label="Search"
+      aria-expanded={search !== undefined}
+      onClick={() =>
+        search !== undefined ? computer.uncover() : computer.find()
+      }
+    >
+      <Icon name="find" size={17} thickness={2.4} />
+    </button>
+  );
 
   const mark = (
     <button
@@ -69,13 +86,35 @@ const MenuBar = () => {
             </button>
           </>
         ) : (
-          <button type="button" onClick={() => computer.leave()}>
-            <Icon name="leave" />
-            Leave
-          </button>
+          <>
+            <button type="button" onClick={() => computer.leave()}>
+              <Icon name="leave" />
+              Leave
+            </button>
+            {finder}
+          </>
         )}
       </div>
       <div>
+        {wide && finder}
+        <button
+          type="button"
+          aria-label="Control Centre"
+          aria-expanded={popover === "controls"}
+          onClick={() => toggle("controls")}
+        >
+          <Icon name="controls" size={19} thickness={2.2} />
+        </button>
+        {wide && controls.focus && (
+          <span
+            className="os-status"
+            role="img"
+            aria-label="Do Not Disturb is on"
+            title="Do Not Disturb is on"
+          >
+            <Icon name="moon" size={16} thickness={2.2} />
+          </span>
+        )}
         {wide && computer.battery && <Battery level={computer.battery.level} />}
         {wide && (
           <button

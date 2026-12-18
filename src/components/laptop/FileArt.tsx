@@ -1,6 +1,7 @@
 import React from "react";
 // Components
 import Painting from "./Painting";
+import PhotoArt from "./PhotoArt";
 // Lib
 import { LaptopFile } from "../../lib/laptop/files";
 
@@ -8,6 +9,13 @@ const LINE = "#8A8894";
 
 // The picture of a file. A painting is its own.
 const FileArt = ({ file }: { file: LaptopFile }) => {
+  if (file.kind === "photo") {
+    return (
+      <span className="os-file-painting">
+        <PhotoArt file={file} />
+      </span>
+    );
+  }
   if (file.kind === "painting") {
     return (
       <span className="os-file-painting">

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 // Components
 import Article from "./Article";
 import Icon from "../Icon";
+import Offline from "../Offline";
 // Context
 import { useScreen } from "../../../contexts/LaptopContext";
 // Lib
@@ -33,6 +34,8 @@ const BrowserProgram = () => {
     computer.visit(next);
     if (next.kind === "outside") openOutside(next.url);
   };
+
+  if (!state.controls.wifi) return <Offline />;
 
   return (
     <div className="os-column">

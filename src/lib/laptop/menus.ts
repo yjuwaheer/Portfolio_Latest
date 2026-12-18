@@ -1,4 +1,6 @@
 import Computer, { MenuItem, OpenWindow } from "./Computer";
+import { deal, undo } from "./cards";
+import { FIRST_CALCULATOR } from "./calculator";
 import { isPlace, isWithin } from "./files";
 import { newGame } from "./mines";
 import { ProgramId, PROGRAMS } from "./programs";
@@ -24,6 +26,10 @@ export const desktopMenu = (computer: Computer): MenuItem[] => [
   ...newIn(computer, "desktop"),
   null,
   { name: "Tidy Up", act: () => computer.tidyUp() },
+  {
+    name: computer.state.widgets ? "Hide Widgets" : "Show Widgets",
+    act: () => computer.set({ widgets: !computer.state.widgets }),
+  },
   { name: "Change Wallpaper…", act: () => computer.start("settings") },
 ];
 
@@ -49,7 +55,7 @@ export const fileMenu = (computer: Computer, id: string): MenuItem[] => {
       name: "Rename",
       act: () => computer.set({ naming: id, selected: id }),
     },
-    fileTree[id].kind === "painting" && {
+    (fileTree[id].kind === "painting" || fileTree[id].kind === "photo") && {
       name: USE_AS_WALLPAPER,
       act: () => computer.set({ wallpaper: id }),
     },
@@ -110,6 +116,34 @@ const ownMenu = (computer: Computer, id: ProgramId): MenuItem[] => {
       return [
         { name: "Clear", act: () => computer.put("terminal", { lines: [] }) },
       ];
+    case "clock":
+      return [
+        { name: "World Clock", act: () => computer.put("clock", { tab: "world" }) },
+        { name: "Alarms", act: () => computer.put("clock", { tab: "alarms" }) },
+        { name: "Timer", act: () => computer.put("clock", { tab: "timer" }) },
+        { name: "Stopwatch", act: () => computer.put("clock", { tab: "stopwatch" }) },
+      ];
+    case "calc":
+      return [{ name: "Clear", act: () => computer.put("calc", FIRST_CALCULATOR) }];
+    case "calendar":
+      return [
+        {
+          name: "Today",
+          act: () => computer.put("calendar", { at: 0, picked: undefined }),
+        },
+      ];
+    case "photos":
+      return [
+        {
+          name: "All Photos",
+          act: () => computer.put("photos", { open: undefined, showing: false }),
+        },
+      ];
+    case "cards":
+      return [
+        { name: "New Game", act: () => computer.playCards(deal()) },
+        { name: "Undo", act: () => computer.playCards(undo(state.cards)) },
+      ];
     default:
       return [];
   }
@@ -137,14 +171,19 @@ export const programMenu = (
   );
 };
 
-export const laptopMenu = (computer: Computer): MenuItem[] => [
-  { name: "About This Laptop", act: () => computer.start("about") },
-  { name: "Settings…", act: () => computer.start("settings") },
-  null,
-  { name: "Lock Screen", act: () => computer.lock() },
-  { name: "Sleep", act: () => computer.sleep() },
-  { name: "Restart", act: () => computer.restart() },
-  { name: "Shut Down", act: () => computer.shutDown() },
-  null,
-  { name: "Leave the Laptop", act: () => computer.leave() },
-];
+export const laptopMenu = (computer: Computer): MenuItem[] =>
+  list(
+    { name: "About This Laptop", act: () => computer.start("about") },
+    { name: "Settings…", act: () => computer.start("settings") },
+    computer.stand.wide && {
+      name: "Show All Windows",
+      act: () => computer.spreadOut(true),
+    },
+    null,
+    { name: "Lock Screen", act: () => computer.lock() },
+    { name: "Sleep", act: () => computer.sleep() },
+    { name: "Restart", act: () => computer.restart() },
+    { name: "Shut Down", act: () => computer.shutDown() },
+    null,
+    { name: "Leave the Laptop", act: () => computer.leave() }
+  );
